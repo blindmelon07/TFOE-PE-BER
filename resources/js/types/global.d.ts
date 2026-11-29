@@ -10,7 +10,7 @@ declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
             name: string;
-            org: { name: string; short_name: string };
+            org: { name: string; short_name: string; logo_url: string };
             auth: Auth;
             [key: string]: unknown;
         };

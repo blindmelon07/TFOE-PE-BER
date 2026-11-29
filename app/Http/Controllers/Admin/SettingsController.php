@@ -23,7 +23,7 @@ class SettingsController extends Controller
 
         return Inertia::render('settings/organization', [
             'settings' => $settings,
-            'logoUrl' => filled($settings['org_logo_path'] ?? null) ? Storage::disk('public')->url($settings['org_logo_path']) : null,
+            'logoUrl' => Setting::logoUrl(),
             'paymongo' => [
                 'configured' => $paymongo->isConfigured(),
                 'webhook_configured' => filled(config('services.paymongo.webhook_secret')),

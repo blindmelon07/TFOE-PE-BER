@@ -44,6 +44,7 @@ class HandleInertiaRequests extends Middleware
             'org' => fn (): array => [
                 'name' => Setting::get('org_name'),
                 'short_name' => Setting::get('org_short_name'),
+                'logo_url' => Setting::logoUrl(),
             ],
             'auth' => [
                 'user' => $user?->only(['id', 'name', 'email']),

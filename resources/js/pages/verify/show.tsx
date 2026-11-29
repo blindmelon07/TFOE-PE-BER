@@ -1,4 +1,5 @@
 import { Head } from '@inertiajs/react';
+import { OrgLogo } from '@/components/org-logo';
 import { date, datetime } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
@@ -65,6 +66,7 @@ export default function VerifyDocument({
                     <div
                         className={cn('px-6 py-6 text-white', banner.className)}
                     >
+                        <OrgLogo className="mb-3 size-16 rounded-full bg-white/90 p-0.5" />
                         <p className="text-xs font-medium tracking-wider uppercase opacity-80">
                             {orgName} · Document verification
                         </p>

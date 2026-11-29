@@ -26,8 +26,9 @@ class DatabaseSeeder extends Seeder
         $this->call(RolesAndPermissionsSeeder::class);
 
         foreach ([
-            'org_name' => 'Brotherhood of Excellence and Respect',
-            'org_short_name' => 'BER',
+            'org_name' => 'TFOE(PE) Sorsogon Eagles District',
+            'org_short_name' => 'SED',
+            'org_address' => 'District III, Sorsogon City, Philippines',
             'member_no_prefix' => 'BER',
             'or_prefix' => 'OR-',
         ] as $key => $value) {

@@ -17,6 +17,7 @@ import {
     UsersIcon,
     WalletIcon,
 } from '@/components/icons';
+import { OrgLogo } from '@/components/org-logo';
 import { Toaster } from '@/components/ui/toaster';
 import { useCan } from '@/hooks/use-can';
 import { cn } from '@/lib/utils';
@@ -156,9 +157,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     const sidebar = (
         <div className="flex h-full flex-col">
             <div className="flex h-16 items-center gap-3 border-b border-white/10 px-5">
-                <div className="flex size-9 items-center justify-center rounded-lg bg-white/10 text-sm font-bold text-white">
-                    {org.short_name.slice(0, 3)}
-                </div>
+                <OrgLogo className="size-11" />
                 <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-white">
                         {org.short_name}

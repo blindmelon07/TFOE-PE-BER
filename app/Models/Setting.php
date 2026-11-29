@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Key/value organization settings. Changes are audited explicitly by the settings controller.
@@ -32,9 +33,9 @@ class Setting extends Model
      * @var array<string, string>
      */
     public const array DEFAULTS = [
-        'org_name' => 'Fraternity',
-        'org_short_name' => 'FRAT',
-        'org_address' => '',
+        'org_name' => 'TFOE(PE) Sorsogon Eagles District',
+        'org_short_name' => 'SED',
+        'org_address' => 'District III, Sorsogon City, Philippines',
         'org_email' => '',
         'org_phone' => '',
         'org_logo_path' => '',
@@ -67,6 +68,39 @@ class Setting extends Model
     {
         static::query()->updateOrCreate(['key' => $key], ['value' => $value]);
         static::forgetCache();
+    }
+
+    /**
+     * The logo bundled with the application, used until one is uploaded in Settings.
+     */
+    public const string DEFAULT_LOGO = 'images/logo.png';
+
+    /**
+     * Public URL of the organization logo (uploaded logo, or the bundled default).
+     */
+    public static function logoUrl(): string
+    {
+        $uploaded = static::get('org_logo_path');
+
+        return filled($uploaded) && Storage::disk('public')->exists($uploaded)
+            ? Storage::disk('public')->url($uploaded)
+            : asset(self::DEFAULT_LOGO);
+    }
+
+    /**
+     * Absolute file path of the organization logo, for embedding in PDFs.
+     */
+    public static function logoFilePath(): ?string
+    {
+        $uploaded = static::get('org_logo_path');
+
+        if (filled($uploaded) && Storage::disk('public')->exists($uploaded)) {
+            return Storage::disk('public')->path($uploaded);
+        }
+
+        $bundled = public_path(self::DEFAULT_LOGO);
+
+        return is_file($bundled) ? $bundled : null;
     }
 
     /**

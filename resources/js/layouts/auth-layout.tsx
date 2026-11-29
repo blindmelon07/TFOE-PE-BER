@@ -1,5 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
+import { OrgLogo } from '@/components/org-logo';
 import { Toaster } from '@/components/ui/toaster';
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
@@ -16,13 +17,11 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
                             'repeating-linear-gradient(45deg, #fff 0, #fff 1px, transparent 1px, transparent 14px)',
                     }}
                 />
-                <div className="relative flex items-center gap-3">
-                    <div className="flex size-10 items-center justify-center rounded-lg bg-white/10 font-bold">
-                        {org.short_name.slice(0, 3)}
-                    </div>
-                    <span className="text-lg font-semibold">{org.name}</span>
-                </div>
+                <span className="relative text-lg font-semibold">
+                    {org.name}
+                </span>
                 <div className="relative max-w-md">
+                    <OrgLogo className="mb-8 size-44 drop-shadow-xl" />
                     <p className="text-3xl leading-tight font-semibold">
                         One home for the brotherhood's members, dues, and
                         records.
@@ -37,7 +36,10 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
                 </p>
             </div>
             <div className="flex items-center justify-center px-4 py-12 sm:px-6">
-                <div className="w-full max-w-sm">{children}</div>
+                <div className="w-full max-w-sm">
+                    <OrgLogo className="mx-auto mb-8 size-24 lg:hidden" />
+                    {children}
+                </div>
             </div>
             <Toaster />
         </div>

@@ -52,7 +52,7 @@ class DocumentGenerator
             'verificationCode' => $verificationCode,
             'verificationUrl' => route('documents.verify', $verificationCode),
             'settings' => $settings,
-            'logo' => $this->logoDataUri($settings['org_logo_path'] ?? ''),
+            'logo' => $this->logoDataUri(),
             'photo' => $this->photoDataUri($member),
         ])->setPaper(...$this->paper($type));
 
@@ -145,13 +145,11 @@ class DocumentGenerator
         };
     }
 
-    private function logoDataUri(string $path): ?string
+    private function logoDataUri(): ?string
     {
-        if ($path === '' || ! Storage::disk('public')->exists($path)) {
-            return null;
-        }
+        $path = Setting::logoFilePath();
 
-        return $this->dataUri(Storage::disk('public')->path($path));
+        return $path === null ? null : $this->dataUri($path);
     }
 
     private function photoDataUri(Member $member): ?string

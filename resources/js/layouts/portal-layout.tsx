@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { LogoutIcon, MenuIcon } from '@/components/icons';
+import { OrgLogo } from '@/components/org-logo';
 import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
 import { dashboard, logout } from '@/routes';
@@ -40,9 +41,7 @@ export default function PortalLayout({ children }: { children: ReactNode }) {
                         href={portalDashboard.url()}
                         className="flex items-center gap-3"
                     >
-                        <div className="flex size-9 items-center justify-center rounded-lg bg-white/10 text-sm font-bold">
-                            {org.short_name.slice(0, 3)}
-                        </div>
+                        <OrgLogo className="size-11" />
                         <div className="hidden sm:block">
                             <p className="text-sm font-semibold whitespace-nowrap">
                                 {org.name}
