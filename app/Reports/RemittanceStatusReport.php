@@ -145,7 +145,7 @@ class RemittanceStatusReport extends Report
      */
     private function remitted(RemittanceType $type, RemittanceStatus $status): QueryBuilder
     {
-        return $this->paidInPeriod(DB::table('remittance_payment')->join('payments', 'payments.id', '=', 'remittance_payment.payment_id'), $type->channel())
+        return $this->paidInPeriod(DB::table('remittance_payment')->join('payments', 'payments.id', '=', 'remittance_payment.payment_id'), $type->channels()[0])
             ->join('remittances', 'remittances.id', '=', 'remittance_payment.remittance_id')
             ->join('members', 'members.id', '=', 'payments.member_id')
             ->where('remittance_payment.type', $type->value)

@@ -1,4 +1,5 @@
 import { Head, useForm } from '@inertiajs/react';
+import { BillingBreakdown } from '@/components/billing-breakdown';
 import type { FormEvent } from 'react';
 import { StatusBadge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -138,6 +139,9 @@ export default function PortalBillings({
                                                     <p className="font-mono text-xs text-fg-subtle">
                                                         {billing.reference_no}
                                                     </p>
+                                                    <BillingBreakdown
+                                                        items={billing.items}
+                                                    />
                                                 </Td>
                                                 <Td
                                                     className={
@@ -224,6 +228,9 @@ export default function PortalBillings({
                                                 · {billing.period_label}
                                             </span>
                                         )}
+                                        <BillingBreakdown
+                                            items={billing.items}
+                                        />
                                     </Td>
                                     <Td>{date(billing.due_date)}</Td>
                                     <Td>

@@ -112,6 +112,8 @@ export type FeeType = {
     amount: number;
     district_share: number;
     region_share: number;
+    national_share: number;
+    items?: FeeItem[];
     frequency: string;
     is_active: boolean;
     billings_count?: number;
@@ -133,6 +135,7 @@ export type Billing = {
     created_at: string;
     member?: MemberSummary;
     fee_type?: { id: number; name: string } | null;
+    items?: FeeItem[];
 };
 
 export type GeneratedDocument = {
@@ -273,4 +276,13 @@ export type PendingRemittance = {
     counterparty: string;
     amount: number;
     count: number;
+};
+
+export type ShareAllocation = 'national' | 'region' | 'district' | 'club';
+
+export type FeeItem = {
+    id?: number;
+    name: string;
+    amount: number;
+    allocation: ShareAllocation;
 };

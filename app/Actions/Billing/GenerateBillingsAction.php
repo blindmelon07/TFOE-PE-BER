@@ -5,6 +5,7 @@ namespace App\Actions\Billing;
 use App\Enums\BillingStatus;
 use App\Enums\MemberStatus;
 use App\Models\Billing;
+use App\Models\BillingItem;
 use App\Models\FeeType;
 use App\Models\Member;
 use App\Models\User;
@@ -67,6 +68,7 @@ class GenerateBillingsAction
                 if ($rows !== []) {
                     Billing::query()->insert($rows);
                     $created += count($rows);
+                    $this->copyItems($feeType, $periodLabel, array_column($rows, 'member_id'), $now);
                 }
             });
 
@@ -80,5 +82,38 @@ class GenerateBillingsAction
         );
 
         return $created;
+    }
+
+    /**
+     * Copy the fee's line items onto the billings just inserted for these members.
+     *
+     * @param  list<int>  $memberIds
+     */
+    private function copyItems(FeeType $feeType, string $periodLabel, array $memberIds, CarbonInterface $now): void
+    {
+        $items = $feeType->billingItemsFor($feeType->amount);
+
+        if ($items === []) {
+            return;
+        }
+
+        $billingIds = Billing::query()
+            ->withoutGlobalScopes()
+            ->where('fee_type_id', $feeType->id)
+            ->where('period_label', $periodLabel)
+            ->whereIn('member_id', $memberIds)
+            ->pluck('id');
+
+        $rows = [];
+
+        foreach ($billingIds as $billingId) {
+            foreach ($items as $item) {
+                $rows[] = [...$item, 'billing_id' => $billingId, 'created_at' => $now, 'updated_at' => $now];
+            }
+        }
+
+        foreach (array_chunk($rows, 1000) as $chunk) {
+            BillingItem::query()->insert($chunk);
+        }
     }
 }

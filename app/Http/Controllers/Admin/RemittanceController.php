@@ -93,14 +93,16 @@ class RemittanceController extends Controller
             'counterpartyId' => $request->integer('counterparty_id') ?: null,
             'sender' => match ($type->sender()) {
                 JurisdictionLevel::Region => 'Region',
-                JurisdictionLevel::District => $district->name,
+                JurisdictionLevel::District => $district?->name,
                 JurisdictionLevel::Club => $chapter?->name,
             },
             'receiver' => match ($type->receiver()) {
+                null => 'National',
                 JurisdictionLevel::Region => 'Region',
-                JurisdictionLevel::District => $district->name,
+                JurisdictionLevel::District => $district?->name,
                 JurisdictionLevel::Club => $chapter?->name,
             },
+            'receiverIsExternal' => $type->receiverIsExternal(),
             'period' => ['from' => $from?->toDateString(), 'to' => $to->toDateString()],
             'payments' => $payments->map(fn (Payment $payment): array => [
                 'id' => $payment->id,

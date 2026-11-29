@@ -15,14 +15,26 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $amount Amount in centavos
  * @property int $district_share Part of the amount owed to the district, in centavos
  * @property int $region_share Part of the amount owed to the region, in centavos
+ * @property int $national_share Part of the amount owed to National, in centavos
  * @property-read Payment $payment
  * @property-read Billing $billing
  */
-#[Fillable(['payment_id', 'billing_id', 'amount', 'district_share', 'region_share'])]
+#[Fillable(['payment_id', 'billing_id', 'amount', 'district_share', 'region_share', 'national_share'])]
 class PaymentItem extends Model
 {
     /** @use HasFactory<PaymentItemFactory> */
     use HasFactory;
+
+    /**
+     * Shares default to zero: the money belongs to the club unless a share says otherwise.
+     *
+     * @var array<string, int>
+     */
+    protected $attributes = [
+        'district_share' => 0,
+        'region_share' => 0,
+        'national_share' => 0,
+    ];
 
     /**
      * @return array<string, string>
@@ -33,6 +45,7 @@ class PaymentItem extends Model
             'amount' => 'integer',
             'district_share' => 'integer',
             'region_share' => 'integer',
+            'national_share' => 'integer',
         ];
     }
 

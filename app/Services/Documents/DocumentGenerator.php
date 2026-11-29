@@ -45,7 +45,7 @@ class DocumentGenerator
 
         $pdf = Pdf::loadView("pdf.{$this->view($type)}", [
             'member' => $member,
-            'payment' => $payment?->loadMissing(['items.billing', 'recorder']),
+            'payment' => $payment?->loadMissing(['items.billing.items', 'recorder']),
             'documentNo' => $documentNo,
             'issuedAt' => now(),
             'validUntil' => $validUntil,
