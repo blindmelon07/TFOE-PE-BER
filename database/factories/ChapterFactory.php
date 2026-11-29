@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Chapter;
+use App\Models\District;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -20,6 +21,7 @@ class ChapterFactory extends Factory
         $city = fake()->unique()->city();
 
         return [
+            'district_id' => District::factory(),
             'name' => "{$city} Chapter",
             'code' => strtoupper(fake()->unique()->bothify('CH-###??')),
             'location' => $city,

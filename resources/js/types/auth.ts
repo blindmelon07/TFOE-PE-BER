@@ -10,4 +10,5 @@ export type Auth = {
     permissions: string[];
     is_staff: boolean;
     member_id: number | null;
+    jurisdiction: string | null;
 };

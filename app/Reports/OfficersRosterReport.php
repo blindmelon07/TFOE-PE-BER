@@ -16,13 +16,13 @@ class OfficersRosterReport extends Report
 
     public function description(): string
     {
-        return 'Officers per chapter and term.';
+        return 'Officers per club and term.';
     }
 
     public function columns(): array
     {
         return [
-            ['key' => 'chapter', 'label' => 'Chapter'],
+            ['key' => 'chapter', 'label' => 'Club'],
             ['key' => 'position', 'label' => 'Position'],
             ['key' => 'member_no', 'label' => 'Member No.'],
             ['key' => 'member', 'label' => 'Name'],
@@ -35,7 +35,7 @@ class OfficersRosterReport extends Report
     public function filterFields(): array
     {
         return [
-            ['name' => 'chapter_id', 'label' => 'Chapter', 'type' => 'select', 'options' => ReportOptions::chapters()],
+            ...$this->orgFilterFields(),
             ['name' => 'position', 'label' => 'Position', 'type' => 'select', 'options' => OfficerPosition::options()],
             ['name' => 'current', 'label' => 'Current terms only', 'type' => 'boolean'],
         ];
@@ -46,9 +46,8 @@ class OfficersRosterReport extends Report
      */
     protected function query(): Builder
     {
-        return OfficerTerm::query()
+        return $this->applyOrgFilters(OfficerTerm::query(), 'officer_terms.chapter_id')
             ->with(['member:id,member_no,first_name,last_name,mobile', 'chapter:id,name'])
-            ->when($this->filter('chapter_id'), fn (Builder $query, mixed $id) => $query->where('chapter_id', $id))
             ->when($this->filter('position'), fn (Builder $query, mixed $position) => $query->where('position', $position))
             ->when(filter_var($this->filter('current'), FILTER_VALIDATE_BOOLEAN), fn (Builder $query) => $query->current())
             ->orderBy('chapter_id')

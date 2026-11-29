@@ -44,7 +44,7 @@ class AgingReport extends Report
     public function filterFields(): array
     {
         return [
-            ['name' => 'chapter_id', 'label' => 'Chapter', 'type' => 'select', 'options' => ReportOptions::chapters()],
+            ...$this->orgFilterFields(),
         ];
     }
 
@@ -88,7 +88,7 @@ class AgingReport extends Report
 
         return Billing::query()
             ->whereIn('billings.status', array_map(fn (BillingStatus $status): string => $status->value, BillingStatus::outstanding()))
-            ->when($this->filter('chapter_id'), fn (Builder $query, mixed $id) => $query->whereHas('member', fn (Builder $member) => $member->where('chapter_id', $id)))
+            ->when($this->filter('chapter_id') || $this->filter('district_id'), fn (Builder $query) => $query->whereHas('member', fn (Builder $member) => $this->applyOrgFilters($member)))
             ->selectRaw("SUM(CASE WHEN billings.due_date IS NULL OR billings.due_date >= ? THEN {$balance} ELSE 0 END) as current", [$today])
             ->selectRaw("SUM(CASE WHEN billings.due_date < ? AND billings.due_date >= ? THEN {$balance} ELSE 0 END) as d1_30", [$today, $d30])
             ->selectRaw("SUM(CASE WHEN billings.due_date < ? AND billings.due_date >= ? THEN {$balance} ELSE 0 END) as d31_60", [$d30, $d60])

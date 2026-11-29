@@ -2,12 +2,15 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\ChecksJurisdiction;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class StoreBillingRequest extends FormRequest
 {
+    use ChecksJurisdiction;
+
     public function authorize(): bool
     {
         return $this->user()?->can('billings.manage') ?? false;
@@ -19,7 +22,7 @@ class StoreBillingRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'member_id' => ['required', 'integer', Rule::exists('members', 'id')->whereNull('deleted_at')],
+            'member_id' => ['required', 'integer', $this->manageableMemberRule()],
             'fee_type_id' => ['nullable', 'integer', Rule::exists('fee_types', 'id')],
             'description' => ['required', 'string', 'max:255'],
             'period_label' => [

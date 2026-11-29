@@ -15,7 +15,7 @@ beforeEach(fn () => Storage::fake('local'));
 it('generates a document PDF for each type that applies to an active member', function (DocumentType $type) {
     $member = Member::factory()->create();
 
-    $this->actingAs(staff(User::ROLE_SECRETARY))
+    $this->actingAs(clubOfficer(User::ROLE_SECRETARY, $member->chapter))
         ->post(route('documents.store'), ['member_id' => $member->id, 'type' => $type->value])
         ->assertSessionHasNoErrors();
 
@@ -29,7 +29,7 @@ it('refuses a good standing certificate when the member has an unpaid balance', 
     $member = Member::factory()->create();
     Billing::factory()->for($member)->create();
 
-    $this->actingAs(staff(User::ROLE_SECRETARY))
+    $this->actingAs(clubOfficer(User::ROLE_SECRETARY, $member->chapter))
         ->post(route('documents.store'), ['member_id' => $member->id, 'type' => DocumentType::GoodStanding->value])
         ->assertSessionHasErrors(['type' => 'A good standing certificate can only be issued to active members with no outstanding balance.']);
 
@@ -39,7 +39,7 @@ it('refuses a good standing certificate when the member has an unpaid balance', 
 it('refuses a membership certificate for an expelled member', function () {
     $member = Member::factory()->withStatus(MemberStatus::Expelled)->create();
 
-    $this->actingAs(staff(User::ROLE_SECRETARY))
+    $this->actingAs(clubOfficer(User::ROLE_SECRETARY, $member->chapter))
         ->post(route('documents.store'), ['member_id' => $member->id, 'type' => DocumentType::MembershipCertificate->value])
         ->assertSessionHasErrors('type');
 });
@@ -80,7 +80,7 @@ it('lets a member download their own document and audits the download', function
 it('revokes a document with a reason', function () {
     $document = GeneratedDocument::factory()->create();
 
-    $this->actingAs(staff(User::ROLE_SECRETARY))
+    $this->actingAs(clubOfficer(User::ROLE_SECRETARY, $document->member->chapter))
         ->post(route('documents.revoke', $document), ['reason' => 'Issued in error'])
         ->assertSessionHasNoErrors();
 

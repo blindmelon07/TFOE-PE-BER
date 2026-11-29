@@ -49,8 +49,9 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $user?->only(['id', 'name', 'email']),
                 'roles' => $user ? $user->getRoleNames()->values()->all() : [],
-                'permissions' => $user ? $user->getAllPermissions()->pluck('name')->values()->all() : [],
+                'permissions' => $user ? $user->effectivePermissions() : [],
                 'is_staff' => $user?->isStaff() ?? false,
+                'jurisdiction' => $user?->jurisdictionLabel(),
                 'member_id' => $user?->member?->id,
             ],
         ];

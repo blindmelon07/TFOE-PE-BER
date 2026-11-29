@@ -38,8 +38,18 @@ export type PaymentStatus =
     | 'voided'
     | 'refunded';
 
+export type District = {
+    id: number;
+    name: string;
+    code?: string;
+    is_active?: boolean;
+    chapters_count?: number;
+};
+
 export type Chapter = {
     id: number;
+    district_id?: number | null;
+    district?: Pick<District, 'id' | 'name'> | null;
     name: string;
     code?: string;
     location?: string | null;

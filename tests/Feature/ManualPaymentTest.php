@@ -15,8 +15,8 @@ beforeEach(function () {
 });
 
 it('records a cash payment, allocates it, and issues an official receipt', function () {
-    $treasurer = staff(User::ROLE_TREASURER);
     $member = Member::factory()->create();
+    $treasurer = clubOfficer(User::ROLE_TREASURER, $member->chapter);
     $billing = Billing::factory()->for($member)->create(['amount' => 50000]);
 
     $response = $this->actingAs($treasurer)->post(route('payments.store'), [
@@ -41,7 +41,7 @@ it('rejects an amount larger than the billing balance', function () {
     $member = Member::factory()->create();
     $billing = Billing::factory()->for($member)->create(['amount' => 10000]);
 
-    $this->actingAs(staff(User::ROLE_TREASURER))->post(route('payments.store'), [
+    $this->actingAs(clubOfficer(User::ROLE_TREASURER, $member->chapter))->post(route('payments.store'), [
         'member_id' => $member->id,
         'method' => 'cash',
         'paid_at' => now()->format('Y-m-d H:i'),
@@ -55,7 +55,7 @@ it('only accepts manual payment methods', function () {
     $member = Member::factory()->create();
     $billing = Billing::factory()->for($member)->create();
 
-    $this->actingAs(staff(User::ROLE_TREASURER))->post(route('payments.store'), [
+    $this->actingAs(clubOfficer(User::ROLE_TREASURER, $member->chapter))->post(route('payments.store'), [
         'member_id' => $member->id,
         'method' => 'card',
         'paid_at' => now()->format('Y-m-d H:i'),
@@ -64,8 +64,8 @@ it('only accepts manual payment methods', function () {
 });
 
 it('voids a payment, reverses the allocation, and revokes the receipt', function () {
-    $treasurer = staff(User::ROLE_TREASURER);
     $member = Member::factory()->create();
+    $treasurer = clubOfficer(User::ROLE_TREASURER, $member->chapter);
     $billing = Billing::factory()->for($member)->create(['amount' => 20000]);
     $this->actingAs($treasurer)->post(route('payments.store'), [
         'member_id' => $member->id, 'method' => 'cash', 'paid_at' => now()->format('Y-m-d H:i'),

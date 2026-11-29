@@ -9,6 +9,7 @@ import {
     HomeIcon,
     KeyIcon,
     LogoutIcon,
+    MapIcon,
     MenuIcon,
     ReceiptIcon,
     ShieldIcon,
@@ -25,6 +26,7 @@ import { dashboard, logout } from '@/routes';
 import { index as auditLogs } from '@/routes/audit-logs';
 import { index as billings } from '@/routes/billings';
 import { index as chapters } from '@/routes/chapters';
+import { index as districts } from '@/routes/districts';
 import { index as documents } from '@/routes/documents';
 import { index as feeTypes } from '@/routes/fee-types';
 import { index as members } from '@/routes/members';
@@ -66,7 +68,13 @@ const groups: NavGroup[] = [
                 permission: 'members.view',
             },
             {
-                label: 'Chapters',
+                label: 'Districts',
+                href: districts.url(),
+                icon: MapIcon,
+                permission: 'chapters.manage',
+            },
+            {
+                label: 'Clubs',
                 href: chapters.url(),
                 icon: BuildingIcon,
                 permission: 'chapters.manage',
@@ -226,6 +234,11 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                         <p className="truncate text-xs text-brand-200">
                             {auth.roles.join(', ')}
                         </p>
+                        {auth.jurisdiction && (
+                            <p className="truncate text-xs text-brand-200/80">
+                                {auth.jurisdiction}
+                            </p>
+                        )}
                     </div>
                 </Link>
                 <Link

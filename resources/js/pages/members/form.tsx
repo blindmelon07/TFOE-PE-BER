@@ -218,7 +218,7 @@ export default function MemberForm({
                                     />
                                 </Field>
                                 <Field
-                                    label="Chapter"
+                                    label="Club"
                                     htmlFor="chapter_id"
                                     error={errors.chapter_id}
                                     required
@@ -227,7 +227,7 @@ export default function MemberForm({
                                         id="chapter_id"
                                         name="chapter_id"
                                         required
-                                        placeholder="Select chapter"
+                                        placeholder="Select club"
                                         options={chapters.map((chapter) => ({
                                             value: chapter.id,
                                             label: chapter.name,

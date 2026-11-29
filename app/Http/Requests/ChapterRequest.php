@@ -28,6 +28,7 @@ class ChapterRequest extends FormRequest
         $chapter = $this->route('chapter');
 
         return [
+            'district_id' => ['required', 'integer', Rule::exists('districts', 'id')],
             'name' => ['required', 'string', 'max:150'],
             'code' => ['required', 'string', 'max:20', 'alpha_dash', Rule::unique('chapters', 'code')->ignore($chapter)],
             'location' => ['nullable', 'string', 'max:255'],

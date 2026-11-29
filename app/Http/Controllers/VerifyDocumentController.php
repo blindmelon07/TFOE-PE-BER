@@ -14,8 +14,14 @@ class VerifyDocumentController extends Controller
 {
     public function __invoke(string $code): Response
     {
+        // Public page: a signed-in officer verifying another club's document must still see it.
         $document = GeneratedDocument::query()
-            ->with('member:id,member_no,first_name,last_name,middle_name,suffix,status,chapter_id', 'member.chapter:id,name')
+            ->withoutGlobalScope(GeneratedDocument::JURISDICTION_SCOPE)
+            ->with([
+                'member' => fn ($query) => $query->withoutGlobalScope(GeneratedDocument::JURISDICTION_SCOPE)
+                    ->select('id', 'member_no', 'first_name', 'last_name', 'middle_name', 'suffix', 'status', 'chapter_id'),
+                'member.chapter' => fn ($query) => $query->withoutGlobalScope(GeneratedDocument::JURISDICTION_SCOPE)->select('id', 'name'),
+            ])
             ->where('verification_code', $code)
             ->first();
 

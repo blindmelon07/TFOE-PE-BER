@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\BillingController;
 use App\Http\Controllers\Admin\ChapterController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DistrictController;
 use App\Http\Controllers\Admin\DocumentController;
 use App\Http\Controllers\Admin\FeeTypeController;
 use App\Http\Controllers\Admin\MemberAccountController;
@@ -94,6 +95,10 @@ Route::middleware('auth')->group(function () {
             Route::put('officer-terms/{officerTerm}', [OfficerTermController::class, 'update'])->name('officer-terms.update');
             Route::delete('officer-terms/{officerTerm}', [OfficerTermController::class, 'destroy'])->name('officer-terms.destroy');
         });
+
+        Route::resource('districts', DistrictController::class)
+            ->only(['index', 'store', 'update', 'destroy'])
+            ->middleware('permission:chapters.manage');
 
         Route::resource('chapters', ChapterController::class)
             ->only(['index', 'store', 'update', 'destroy'])

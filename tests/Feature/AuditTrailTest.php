@@ -2,12 +2,13 @@
 
 use App\Models\AuditLog;
 use App\Models\Chapter;
+use App\Models\District;
 use App\Models\User;
 
 it('records who created a record and from which IP address', function () {
     $admin = staff();
 
-    $this->actingAs($admin)->post(route('chapters.store'), ['name' => 'Gamma', 'code' => 'GAMMA', 'is_active' => '1']);
+    $this->actingAs($admin)->post(route('chapters.store'), ['district_id' => District::factory()->create()->id, 'name' => 'Gamma', 'code' => 'GAMMA', 'is_active' => '1']);
 
     $log = AuditLog::query()->where('event', 'created')->where('auditable_type', (new Chapter)->getMorphClass())->sole();
     expect($log->user_id)->toBe($admin->id)
@@ -37,7 +38,7 @@ it('records role changes made by an administrator', function () {
     $user = staff(User::ROLE_SECRETARY);
 
     $this->actingAs($admin)->put(route('users.update', $user), [
-        'name' => $user->name, 'email' => $user->email, 'role' => User::ROLE_TREASURER, 'is_active' => '1',
+        'name' => $user->name, 'email' => $user->email, 'role' => User::ROLE_TREASURER, 'level' => 'region', 'is_active' => '1',
     ])->assertSessionHasNoErrors();
 
     expect($user->fresh()->hasRole(User::ROLE_TREASURER))->toBeTrue();

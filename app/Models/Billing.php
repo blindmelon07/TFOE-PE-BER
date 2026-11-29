@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Concerns\Auditable;
+use App\Concerns\ScopedToJurisdiction;
 use App\Enums\BillingStatus;
 use Database\Factories\BillingFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -38,7 +39,16 @@ use Illuminate\Support\Str;
 class Billing extends Model
 {
     /** @use HasFactory<BillingFactory> */
-    use Auditable, HasFactory;
+    use Auditable, HasFactory, ScopedToJurisdiction;
+
+    /**
+     * @param  Builder<static>  $query
+     * @param  list<int>  $chapterIds
+     */
+    protected static function constrainToChapters(Builder $query, array $chapterIds): void
+    {
+        static::constrainMemberOwnedToChapters($query, $chapterIds);
+    }
 
     /**
      * @var list<string>

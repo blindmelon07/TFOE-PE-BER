@@ -16,7 +16,7 @@ class MemberMasterlistReport extends Report
 
     public function description(): string
     {
-        return 'All members with chapter, batch, status, and contact details.';
+        return 'All members with club, batch, status, and contact details.';
     }
 
     public function columns(): array
@@ -24,7 +24,7 @@ class MemberMasterlistReport extends Report
         return [
             ['key' => 'member_no', 'label' => 'Member No.'],
             ['key' => 'name', 'label' => 'Name'],
-            ['key' => 'chapter', 'label' => 'Chapter'],
+            ['key' => 'chapter', 'label' => 'Club'],
             ['key' => 'batch', 'label' => 'Batch'],
             ['key' => 'status', 'label' => 'Status'],
             ['key' => 'initiated_at', 'label' => 'Initiated', 'format' => 'date'],
@@ -37,7 +37,7 @@ class MemberMasterlistReport extends Report
     {
         return [
             ['name' => 'search', 'label' => 'Search', 'type' => 'text'],
-            ['name' => 'chapter_id', 'label' => 'Chapter', 'type' => 'select', 'options' => ReportOptions::chapters()],
+            ...$this->orgFilterFields(),
             ['name' => 'status', 'label' => 'Status', 'type' => 'select', 'options' => MemberStatus::options()],
             ['name' => 'batch', 'label' => 'Batch', 'type' => 'text'],
             ['name' => 'initiated_from', 'label' => 'Initiated from', 'type' => 'date'],
@@ -74,9 +74,8 @@ class MemberMasterlistReport extends Report
      */
     private function baseQuery(): Builder
     {
-        return Member::query()
+        return $this->applyOrgFilters(Member::query(), 'members.chapter_id')
             ->search($this->filter('search'))
-            ->when($this->filter('chapter_id'), fn (Builder $query, mixed $id) => $query->where('chapter_id', $id))
             ->when($this->filter('status'), fn (Builder $query, mixed $status) => $query->where('status', $status))
             ->when($this->filter('batch'), fn (Builder $query, mixed $batch) => $query->where('batch_name', 'like', "%{$batch}%"))
             ->when($this->filter('initiated_from'), fn (Builder $query, mixed $date) => $query->whereDate('initiated_at', '>=', $date))

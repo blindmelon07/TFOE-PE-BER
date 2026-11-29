@@ -20,7 +20,7 @@ export default function PortalProfile({ member }: { member: Member }) {
             <Head title="My profile" />
             <PageHeader
                 title="My profile"
-                description="To correct your name or membership details, contact your chapter secretary."
+                description="To correct your name or membership details, contact your club secretary."
             />
 
             <div className="grid gap-6 lg:grid-cols-3">
@@ -43,7 +43,7 @@ export default function PortalProfile({ member }: { member: Member }) {
                         <DescriptionList
                             items={[
                                 {
-                                    label: 'Chapter',
+                                    label: 'Club',
                                     value: member.chapter?.name,
                                 },
                                 {

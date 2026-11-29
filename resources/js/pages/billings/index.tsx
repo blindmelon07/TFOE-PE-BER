@@ -264,7 +264,7 @@ export default function BillingsIndex({
                                 />
                             </Field>
                             <Field
-                                label="Chapter"
+                                label="Club"
                                 htmlFor="chapter_id"
                                 error={errors.chapter_id}
                                 className="sm:col-span-2"
@@ -272,7 +272,7 @@ export default function BillingsIndex({
                                 <Select
                                     id="chapter_id"
                                     name="chapter_id"
-                                    placeholder="All chapters"
+                                    placeholder="All my clubs"
                                     options={chapters.map((c) => ({
                                         value: c.id,
                                         label: c.name,

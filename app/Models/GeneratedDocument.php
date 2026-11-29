@@ -3,10 +3,12 @@
 namespace App\Models;
 
 use App\Concerns\Auditable;
+use App\Concerns\ScopedToJurisdiction;
 use App\Enums\DocumentType;
 use Database\Factories\GeneratedDocumentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -34,7 +36,16 @@ use Illuminate\Support\Carbon;
 class GeneratedDocument extends Model
 {
     /** @use HasFactory<GeneratedDocumentFactory> */
-    use Auditable, HasFactory;
+    use Auditable, HasFactory, ScopedToJurisdiction;
+
+    /**
+     * @param  Builder<static>  $query
+     * @param  list<int>  $chapterIds
+     */
+    protected static function constrainToChapters(Builder $query, array $chapterIds): void
+    {
+        static::constrainMemberOwnedToChapters($query, $chapterIds);
+    }
 
     /**
      * @return array<string, string>

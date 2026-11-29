@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Enums\CivilStatus;
 use App\Enums\Gender;
 use App\Enums\MemberStatus;
+use App\Http\Requests\Concerns\ChecksJurisdiction;
 use App\Models\Member;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -12,6 +13,8 @@ use Illuminate\Validation\Rule;
 
 class MemberRequest extends FormRequest
 {
+    use ChecksJurisdiction;
+
     public function authorize(): bool
     {
         return $this->user()?->can('members.manage') ?? false;
@@ -27,7 +30,7 @@ class MemberRequest extends FormRequest
 
         return [
             'member_no' => ['nullable', 'string', 'max:30', Rule::unique('members', 'member_no')->ignore($member)],
-            'chapter_id' => ['required', 'integer', Rule::exists('chapters', 'id')],
+            'chapter_id' => ['required', 'integer', $this->manageableChapterRule()],
             'sponsor_id' => ['nullable', 'integer', Rule::exists('members', 'id'), Rule::notIn(array_filter([$member?->id]))],
             'first_name' => ['required', 'string', 'max:100'],
             'middle_name' => ['nullable', 'string', 'max:100'],

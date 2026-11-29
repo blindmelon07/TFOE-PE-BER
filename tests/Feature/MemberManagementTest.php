@@ -16,7 +16,7 @@ describe('store', function () {
         Storage::fake('public');
         $chapter = Chapter::factory()->create();
 
-        $response = $this->actingAs(staff(User::ROLE_SECRETARY))->post(route('members.store'), [
+        $response = $this->actingAs(clubOfficer(User::ROLE_SECRETARY, $chapter))->post(route('members.store'), [
             'chapter_id' => $chapter->id,
             'first_name' => 'Jose',
             'last_name' => 'Rizal',

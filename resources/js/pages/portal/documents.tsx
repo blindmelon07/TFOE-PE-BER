@@ -16,7 +16,7 @@ export default function PortalDocuments({
             <Head title="My documents" />
             <PageHeader
                 title="My documents"
-                description="Certificates, receipts, and ID cards issued to you. Need a new certificate? Ask your chapter secretary."
+                description="Certificates, receipts, and ID cards issued to you. Need a new certificate? Ask your club secretary."
             />
             {documents.length === 0 ? (
                 <Card>
