@@ -8,9 +8,9 @@
         body { margin: 0; font-family: 'DejaVu Sans', sans-serif; color: #111827; }
         .card { width: 242px; height: 152px; position: relative; overflow: hidden; }
         .front { background: #fff; }
-        .band { background: #7c2d12; color: #fff; height: 30px; padding: 4px 8px; }
-        .band .org { font-size: 9px; font-weight: bold; text-transform: uppercase; letter-spacing: .5px; }
-        .band .chapter { font-size: 7px; opacity: .9; }
+        .band { background: #7c2d12; color: #fff; min-height: 30px; padding: 4px 8px; }
+        .band .org { font-size: 7px; line-height: 1.15; font-weight: bold; text-transform: uppercase; letter-spacing: .3px; }
+        .band .chapter { font-size: 6.5px; opacity: .9; margin-top: 1px; }
         .band img { height: 22px; float: right; }
         .body { width: 100%; padding: 6px 8px 0; }
         .body td { vertical-align: top; }
@@ -22,7 +22,8 @@
         .foot { position: absolute; bottom: 0; left: 0; right: 0; height: 12px; background: #b45309; color: #fff; font-size: 6px; text-align: center; line-height: 12px; }
         .back { padding: 10px 12px; font-size: 7px; line-height: 1.5; page-break-before: always; }
         .back h4 { margin: 0 0 4px; font-size: 8px; }
-        .sig { margin-top: 14px; border-top: 1px solid #111827; width: 120px; text-align: center; padding-top: 2px; font-size: 7px; }
+        .notice { margin: 0 0 26px; }
+        .sig { margin-top: 0; border-top: 1px solid #111827; width: 120px; text-align: center; padding-top: 2px; font-size: 7px; }
         .verify { margin-top: 8px; font-size: 6px; color: #374151; word-wrap: break-word; }
     </style>
 </head>
@@ -61,12 +62,16 @@
 
 <div class="card back">
     <h4>IMPORTANT</h4>
-    This card is the property of {{ $settings['org_name'] }} and is non-transferable.
-    If found, please return to {{ $settings['org_address'] ?: 'the organization' }}
-    @if ($settings['org_phone'])
-        or call {{ $settings['org_phone'] }}
-    @endif
-    <div class="sig">{{ $settings['president_name'] ?: 'President' }}<br>President</div>
+    <p class="notice">
+        This card is the property of {{ $settings['org_name'] }} and is non-transferable.
+        If found, please return to {{ $settings['org_address'] ?: 'the organization' }}@if ($settings['org_phone']) or call {{ $settings['org_phone'] }}@endif.
+    </p>
+    <div class="sig">
+        @if (filled($settings['president_name']))
+            {{ $settings['president_name'] }}<br>
+        @endif
+        President
+    </div>
     <div class="verify">ID {{ $documentNo }} &middot; Verify: {{ $verificationUrl }}</div>
 </div>
 </body>
