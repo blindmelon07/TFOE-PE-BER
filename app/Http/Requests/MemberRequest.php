@@ -49,4 +49,14 @@ class MemberRequest extends FormRequest
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
+
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [
+            'initiated_at' => 'date inducted',
+        ];
+    }
 }

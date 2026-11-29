@@ -319,7 +319,7 @@ function ProfileTab({ member }: { member: Member }) {
                             { label: 'Club', value: member.chapter?.name },
                             { label: 'Batch', value: member.batch_name ?? '—' },
                             {
-                                label: 'Initiated',
+                                label: 'Inducted',
                                 value: date(member.initiated_at),
                             },
                             {

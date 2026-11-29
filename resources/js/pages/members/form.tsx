@@ -274,7 +274,7 @@ export default function MemberForm({
                                     />
                                 </Field>
                                 <Field
-                                    label="Date initiated"
+                                    label="Date inducted"
                                     htmlFor="initiated_at"
                                     error={errors.initiated_at}
                                 >
@@ -291,7 +291,7 @@ export default function MemberForm({
                                     />
                                 </Field>
                                 <Field
-                                    label="Sponsor / Big brother"
+                                    label="Sponsor"
                                     htmlFor="sponsor"
                                     error={errors.sponsor_id}
                                     className="sm:col-span-2"

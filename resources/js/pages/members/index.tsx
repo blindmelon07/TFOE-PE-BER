@@ -91,7 +91,7 @@ export default function MembersIndex({
                                 <Th>Member No.</Th>
                                 <Th>Club</Th>
                                 <Th>Batch</Th>
-                                <Th>Initiated</Th>
+                                <Th>Inducted</Th>
                                 <Th>Status</Th>
                             </tr>
                         </thead>

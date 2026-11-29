@@ -52,7 +52,7 @@ export default function PortalProfile({ member }: { member: Member }) {
                                 },
                                 { label: 'Alias', value: member.alias ?? '—' },
                                 {
-                                    label: 'Initiated',
+                                    label: 'Inducted',
                                     value: date(member.initiated_at),
                                 },
                                 {
