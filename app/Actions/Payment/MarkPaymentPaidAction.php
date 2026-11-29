@@ -53,13 +53,12 @@ class MarkPaymentPaidAction
                 $billing = $billings[$item->billing_id];
                 $amount = min($item->amount, $billing->balance);
 
+                $item->fill(['amount' => $amount, ...$billing->sharesOfPayment($amount, $billing->amount_paid)]);
+                $item->save();
+
                 $billing->amount_paid += $amount;
                 $billing->refreshStatus();
                 $billing->save();
-
-                if ($amount !== $item->amount) {
-                    $item->update(['amount' => $amount]);
-                }
 
                 $applied += $amount;
             }

@@ -2,6 +2,9 @@
 
 namespace Database\Factories;
 
+use App\Enums\JurisdictionLevel;
+use App\Models\Chapter;
+use App\Models\District;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -40,6 +43,42 @@ class UserFactory extends Factory
     public function role(string $role): static
     {
         return $this->afterCreating(fn (User $user) => $user->assignRole($role));
+    }
+
+    /**
+     * A regional officer: sees every district and club.
+     */
+    public function atRegion(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'level' => JurisdictionLevel::Region,
+            'district_id' => null,
+            'chapter_id' => null,
+        ]);
+    }
+
+    /**
+     * A district officer: sees the clubs of the given district.
+     */
+    public function atDistrict(District $district): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'level' => JurisdictionLevel::District,
+            'district_id' => $district->id,
+            'chapter_id' => null,
+        ]);
+    }
+
+    /**
+     * A club officer: sees and manages only the given club.
+     */
+    public function atClub(Chapter $chapter): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'level' => JurisdictionLevel::Club,
+            'district_id' => null,
+            'chapter_id' => $chapter->id,
+        ]);
     }
 
     public function inactive(): static

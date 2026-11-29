@@ -13,10 +13,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $payment_id
  * @property int $billing_id
  * @property int $amount Amount in centavos
+ * @property int $district_share Part of the amount owed to the district, in centavos
+ * @property int $region_share Part of the amount owed to the region, in centavos
  * @property-read Payment $payment
  * @property-read Billing $billing
  */
-#[Fillable(['payment_id', 'billing_id', 'amount'])]
+#[Fillable(['payment_id', 'billing_id', 'amount', 'district_share', 'region_share'])]
 class PaymentItem extends Model
 {
     /** @use HasFactory<PaymentItemFactory> */
@@ -29,6 +31,8 @@ class PaymentItem extends Model
     {
         return [
             'amount' => 'integer',
+            'district_share' => 'integer',
+            'region_share' => 'integer',
         ];
     }
 

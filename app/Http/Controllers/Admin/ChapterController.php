@@ -5,16 +5,27 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ChapterRequest;
 use App\Models\Chapter;
+use App\Models\District;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class ChapterController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
+        $filters = $request->only(['district_id']);
+
         return Inertia::render('chapters/index', [
-            'chapters' => Chapter::query()->withCount('members')->orderBy('name')->get(),
+            'chapters' => Chapter::query()
+                ->with('district:id,name')
+                ->withCount('members')
+                ->when($filters['district_id'] ?? null, fn ($query, $id) => $query->where('district_id', $id))
+                ->orderBy('name')
+                ->get(),
+            'districts' => District::query()->orderBy('name')->get(['id', 'name', 'is_active']),
+            'filters' => $filters,
         ]);
     }
 
@@ -22,7 +33,7 @@ class ChapterController extends Controller
     {
         Chapter::create($request->validated());
 
-        $this->toast('Chapter created.');
+        $this->toast('Club created.');
 
         return back();
     }
@@ -31,7 +42,7 @@ class ChapterController extends Controller
     {
         $chapter->update($request->validated());
 
-        $this->toast('Chapter updated.');
+        $this->toast('Club updated.');
 
         return back();
     }
@@ -41,14 +52,14 @@ class ChapterController extends Controller
         $this->authorize('chapters.manage');
 
         if ($chapter->members()->withTrashed()->exists()) {
-            $this->toast('A chapter with members cannot be deleted. Deactivate it instead.', 'error');
+            $this->toast('A club with members cannot be deleted. Deactivate it instead.', 'error');
 
             return back();
         }
 
         $chapter->delete();
 
-        $this->toast('Chapter deleted.');
+        $this->toast('Club deleted.');
 
         return back();
     }

@@ -76,8 +76,8 @@ export default function Login() {
             </Form>
 
             <p className="mt-8 text-center text-xs text-fg-subtle">
-                Members receive their portal invitation by email from the
-                chapter secretary.
+                Members receive their portal invitation by email from the club
+                secretary.
             </p>
         </>
     );

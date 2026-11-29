@@ -9,12 +9,13 @@ import { Pagination, Table, Td, Th, Tr } from '@/components/ui/table';
 import { useCan } from '@/hooks/use-can';
 import { date } from '@/lib/format';
 import { create, show } from '@/routes/members';
-import type { Chapter, Member, Option, Paginated } from '@/types';
+import type { Chapter, District, Member, Option, Paginated } from '@/types';
 
 type Props = {
     members: Paginated<Member>;
     filters: Record<string, string>;
     chapters: Chapter[];
+    districts: Pick<District, 'id' | 'name'>[];
     statuses: Option[];
 };
 
@@ -22,6 +23,7 @@ export default function MembersIndex({
     members,
     filters,
     chapters,
+    districts,
     statuses,
 }: Props) {
     const can = useCan();
@@ -45,9 +47,22 @@ export default function MembersIndex({
                     values={filters}
                     fields={[
                         { name: 'search', label: 'Search', type: 'text' },
+                        ...(districts.length > 1
+                            ? [
+                                  {
+                                      name: 'district_id',
+                                      label: 'District',
+                                      type: 'select' as const,
+                                      options: districts.map((d) => ({
+                                          value: d.id,
+                                          label: d.name,
+                                      })),
+                                  },
+                              ]
+                            : []),
                         {
                             name: 'chapter_id',
-                            label: 'Chapter',
+                            label: 'Club',
                             type: 'select',
                             options: chapters.map((c) => ({
                                 value: c.id,
@@ -74,7 +89,7 @@ export default function MembersIndex({
                             <tr>
                                 <Th>Member</Th>
                                 <Th>Member No.</Th>
-                                <Th>Chapter</Th>
+                                <Th>Club</Th>
                                 <Th>Batch</Th>
                                 <Th>Initiated</Th>
                                 <Th>Status</Th>

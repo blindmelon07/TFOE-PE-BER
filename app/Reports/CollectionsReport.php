@@ -34,7 +34,7 @@ class CollectionsReport extends Report
             ['key' => 'reference_no', 'label' => 'Reference'],
             ['key' => 'member_no', 'label' => 'Member No.'],
             ['key' => 'member', 'label' => 'Member'],
-            ['key' => 'chapter', 'label' => 'Chapter'],
+            ['key' => 'chapter', 'label' => 'Club'],
             ['key' => 'method', 'label' => 'Method'],
             ['key' => 'channel', 'label' => 'Channel'],
             ['key' => 'amount', 'label' => 'Amount', 'format' => 'money', 'align' => 'right'],
@@ -46,7 +46,7 @@ class CollectionsReport extends Report
         return [
             ['name' => 'from', 'label' => 'From', 'type' => 'date'],
             ['name' => 'to', 'label' => 'To', 'type' => 'date'],
-            ['name' => 'chapter_id', 'label' => 'Chapter', 'type' => 'select', 'options' => ReportOptions::chapters()],
+            ...$this->orgFilterFields(),
             ['name' => 'method', 'label' => 'Method', 'type' => 'select', 'options' => PaymentMethod::options()],
             ['name' => 'channel', 'label' => 'Channel', 'type' => 'select', 'options' => PaymentChannel::options()],
         ];
@@ -101,7 +101,7 @@ class CollectionsReport extends Report
             ->where('paid_at', '<=', now()->parse($to)->endOfDay())
             ->when($this->filter('method'), fn (Builder $query, mixed $method) => $query->where('method', $method))
             ->when($this->filter('channel'), fn (Builder $query, mixed $channel) => $query->where('channel', $channel))
-            ->when($this->filter('chapter_id'), fn (Builder $query, mixed $id) => $query->whereHas('member', fn (Builder $member) => $member->where('chapter_id', $id)));
+            ->when($this->filter('chapter_id') || $this->filter('district_id'), fn (Builder $query) => $query->whereHas('member', fn (Builder $member) => $this->applyOrgFilters($member)));
     }
 
     public function filterSummary(): string

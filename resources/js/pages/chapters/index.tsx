@@ -1,43 +1,66 @@
 import { Form, Head, router } from '@inertiajs/react';
 import { useState } from 'react';
+import { FilterBar } from '@/components/filter-bar';
 import { PlusIcon } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, EmptyState, PageHeader } from '@/components/ui/card';
-import { Checkbox, Field, Input } from '@/components/ui/form';
+import { Checkbox, Field, Input, Select } from '@/components/ui/form';
 import { Modal } from '@/components/ui/modal';
 import { Table, Td, Th, Tr } from '@/components/ui/table';
+import { useGeneratedCode } from '@/hooks/use-generated-code';
 import { number } from '@/lib/format';
 import { destroy, store, update } from '@/routes/chapters';
-import type { Chapter } from '@/types';
+import type { Chapter, District } from '@/types';
 
-export default function ChaptersIndex({ chapters }: { chapters: Chapter[] }) {
+type Props = {
+    chapters: Chapter[];
+    districts: Pick<District, 'id' | 'name' | 'is_active'>[];
+    filters: Record<string, string>;
+};
+
+export default function ChaptersIndex({ chapters, districts, filters }: Props) {
     const [editing, setEditing] = useState<Chapter | null | 'new'>(null);
     const current = editing === 'new' ? null : editing;
 
     return (
         <>
-            <Head title="Chapters" />
+            <Head title="Clubs" />
             <PageHeader
-                title="Chapters"
-                description="Local chapters members belong to."
+                title="Clubs"
+                description="Local clubs members belong to, grouped by district."
                 actions={
                     <Button onClick={() => setEditing('new')}>
-                        <PlusIcon className="size-4" /> New chapter
+                        <PlusIcon className="size-4" /> New club
                     </Button>
                 }
             />
             <Card>
+                <FilterBar
+                    values={filters}
+                    fields={[
+                        {
+                            name: 'district_id',
+                            label: 'District',
+                            type: 'select',
+                            options: districts.map((d) => ({
+                                value: d.id,
+                                label: d.name,
+                            })),
+                        },
+                    ]}
+                />
                 {chapters.length === 0 ? (
                     <EmptyState
-                        title="No chapters yet"
-                        description="Create the first chapter to start adding members."
+                        title="No clubs found"
+                        description="Create a club, or clear the district filter."
                     />
                 ) : (
                     <Table>
                         <thead>
                             <tr>
                                 <Th>Name</Th>
+                                <Th>District</Th>
                                 <Th>Code</Th>
                                 <Th>Location</Th>
                                 <Th className="text-right">Members</Th>
@@ -51,6 +74,7 @@ export default function ChaptersIndex({ chapters }: { chapters: Chapter[] }) {
                                     <Td className="font-medium">
                                         {chapter.name}
                                     </Td>
+                                    <Td>{chapter.district?.name ?? '—'}</Td>
                                     <Td className="font-mono text-xs">
                                         {chapter.code}
                                     </Td>
@@ -101,7 +125,7 @@ export default function ChaptersIndex({ chapters }: { chapters: Chapter[] }) {
             <Modal
                 open={editing !== null}
                 onClose={() => setEditing(null)}
-                title={current ? 'Edit chapter' : 'New chapter'}
+                title={current ? 'Edit club' : 'New club'}
             >
                 <Form
                     {...(current ? update.form(current.id) : store.form())}
@@ -111,33 +135,12 @@ export default function ChaptersIndex({ chapters }: { chapters: Chapter[] }) {
                 >
                     {({ errors, processing }) => (
                         <>
-                            <Field
-                                label="Name"
-                                htmlFor="name"
-                                error={errors.name}
-                                required
-                                className="sm:col-span-2"
-                            >
-                                <Input
-                                    id="name"
-                                    name="name"
-                                    defaultValue={current?.name}
-                                    required
-                                />
-                            </Field>
-                            <Field
-                                label="Code"
-                                htmlFor="code"
-                                error={errors.code}
-                                required
-                            >
-                                <Input
-                                    id="code"
-                                    name="code"
-                                    defaultValue={current?.code}
-                                    required
-                                />
-                            </Field>
+                            <ClubNameDistrictCode
+                                key={current?.id ?? 'new'}
+                                club={current}
+                                districts={districts}
+                                errors={errors}
+                            />
                             <Field
                                 label="Location"
                                 htmlFor="location"
@@ -172,6 +175,68 @@ export default function ChaptersIndex({ chapters }: { chapters: Chapter[] }) {
                     )}
                 </Form>
             </Modal>
+        </>
+    );
+}
+
+/** Name, district, and code inputs; the code fills in from the name. */
+function ClubNameDistrictCode({
+    club,
+    districts,
+    errors,
+}: {
+    club: Chapter | null;
+    districts: Props['districts'];
+    errors: Record<string, string>;
+}) {
+    const { nameProps, codeProps, codeGenerated } = useGeneratedCode(
+        club ? { name: club.name, code: club.code } : null,
+    );
+
+    return (
+        <>
+            <Field
+                label="Name"
+                htmlFor="name"
+                error={errors.name}
+                required
+                className="sm:col-span-2"
+            >
+                <Input id="name" name="name" {...nameProps} required />
+            </Field>
+            <Field
+                label="District"
+                htmlFor="district_id"
+                error={errors.district_id}
+                required
+                className="sm:col-span-2"
+            >
+                <Select
+                    id="district_id"
+                    name="district_id"
+                    placeholder="Select district"
+                    options={districts
+                        .filter(
+                            (d) => d.is_active || d.id === club?.district_id,
+                        )
+                        .map((d) => ({ value: d.id, label: d.name }))}
+                    defaultValue={club?.district_id ?? ''}
+                    required
+                />
+            </Field>
+            <Field
+                label="Code"
+                htmlFor="code"
+                error={errors.code}
+                hint="Filled in from the name. Edit it if you prefer another code."
+            >
+                <input
+                    type="hidden"
+                    name="code_generated"
+                    value={codeGenerated}
+                />
+                <Input id="code" name="code" {...codeProps} />
+            </Field>
         </>
     );
 }

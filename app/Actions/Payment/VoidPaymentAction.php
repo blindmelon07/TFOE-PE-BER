@@ -31,6 +31,14 @@ class VoidPaymentAction
                 throw ValidationException::withMessages(['reason' => 'Only paid payments can be voided.']);
             }
 
+            $remittance = $locked->remittances()->withoutGlobalScopes()->wherePivot('active', true)->first();
+
+            if ($remittance !== null) {
+                throw ValidationException::withMessages([
+                    'reason' => "This payment is part of remittance {$remittance->reference_no}. That remittance must be cancelled or rejected before the payment can be voided.",
+                ]);
+            }
+
             $locked->load('items');
 
             $billings = Billing::query()

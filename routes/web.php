@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\BillingController;
 use App\Http\Controllers\Admin\ChapterController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DistrictController;
 use App\Http\Controllers\Admin\DocumentController;
 use App\Http\Controllers\Admin\FeeTypeController;
 use App\Http\Controllers\Admin\MemberAccountController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Admin\MemberSearchController;
 use App\Http\Controllers\Admin\OfficerTermController;
 use App\Http\Controllers\Admin\PaymentController;
+use App\Http\Controllers\Admin\RemittanceController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UserController;
@@ -95,6 +97,10 @@ Route::middleware('auth')->group(function () {
             Route::delete('officer-terms/{officerTerm}', [OfficerTermController::class, 'destroy'])->name('officer-terms.destroy');
         });
 
+        Route::resource('districts', DistrictController::class)
+            ->only(['index', 'store', 'update', 'destroy'])
+            ->middleware('permission:chapters.manage');
+
         Route::resource('chapters', ChapterController::class)
             ->only(['index', 'store', 'update', 'destroy'])
             ->middleware('permission:chapters.manage');
@@ -125,6 +131,20 @@ Route::middleware('auth')->group(function () {
         });
 
         Route::post('payments/{payment}/void', [PaymentController::class, 'void'])->middleware('permission:payments.void')->name('payments.void');
+
+        Route::middleware('permission:remittances.view')->group(function () {
+            Route::get('remittances', [RemittanceController::class, 'index'])->name('remittances.index');
+            Route::get('remittances/create', [RemittanceController::class, 'create'])->middleware('permission:remittances.manage')->name('remittances.create');
+            Route::get('remittances/{remittance}', [RemittanceController::class, 'show'])->name('remittances.show');
+            Route::get('remittances/{remittance}/proof', [RemittanceController::class, 'proof'])->name('remittances.proof');
+        });
+
+        Route::middleware('permission:remittances.manage')->group(function () {
+            Route::post('remittances', [RemittanceController::class, 'store'])->name('remittances.store');
+            Route::post('remittances/{remittance}/confirm', [RemittanceController::class, 'confirm'])->name('remittances.confirm');
+            Route::post('remittances/{remittance}/reject', [RemittanceController::class, 'reject'])->name('remittances.reject');
+            Route::post('remittances/{remittance}/cancel', [RemittanceController::class, 'cancel'])->name('remittances.cancel');
+        });
 
         Route::get('documents', [DocumentController::class, 'index'])->middleware('permission:documents.view')->name('documents.index');
         Route::post('documents', [DocumentController::class, 'store'])->middleware('permission:documents.issue')->name('documents.store');

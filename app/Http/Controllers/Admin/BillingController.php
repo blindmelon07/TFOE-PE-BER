@@ -56,9 +56,13 @@ class BillingController extends Controller
 
     public function store(StoreBillingRequest $request): RedirectResponse
     {
+        $amount = Money::toCentavos($request->validated('amount'));
+        $feeType = $request->validated('fee_type_id') ? FeeType::query()->find($request->integer('fee_type_id')) : null;
+
         Billing::create([
             ...$request->validated(),
-            'amount' => Money::toCentavos($request->validated('amount')),
+            ...($feeType?->sharesFor($amount) ?? ['district_share' => 0, 'region_share' => 0]),
+            'amount' => $amount,
             'status' => BillingStatus::Unpaid,
             'generated_by' => $request->user()?->id,
         ]);

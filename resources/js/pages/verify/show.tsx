@@ -82,7 +82,7 @@ export default function VerifyDocument({
                                 ['Document No.', document.document_no],
                                 ['Issued to', document.member.full_name],
                                 ['Member No.', document.member.member_no],
-                                ['Chapter', document.member.chapter],
+                                ['Club', document.member.chapter],
                                 ['Membership status', document.member.status],
                                 ['Issued on', datetime(document.issued_at)],
                                 [

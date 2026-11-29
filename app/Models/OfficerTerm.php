@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Concerns\Auditable;
+use App\Concerns\ScopedToJurisdiction;
 use App\Enums\OfficerPosition;
 use Database\Factories\OfficerTermFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -26,7 +27,16 @@ use Illuminate\Support\Carbon;
 class OfficerTerm extends Model
 {
     /** @use HasFactory<OfficerTermFactory> */
-    use Auditable, HasFactory;
+    use Auditable, HasFactory, ScopedToJurisdiction;
+
+    /**
+     * @param  Builder<static>  $query
+     * @param  list<int>  $chapterIds
+     */
+    protected static function constrainToChapters(Builder $query, array $chapterIds): void
+    {
+        $query->whereIn($query->getModel()->qualifyColumn('chapter_id'), $chapterIds);
+    }
 
     /**
      * @return array<string, string>

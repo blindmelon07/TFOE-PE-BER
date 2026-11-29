@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Concerns\Auditable;
+use App\Concerns\ScopedToJurisdiction;
 use App\Enums\BillingStatus;
 use App\Enums\CivilStatus;
 use App\Enums\Gender;
@@ -58,7 +59,16 @@ use Illuminate\Support\Facades\Storage;
 class Member extends Model
 {
     /** @use HasFactory<MemberFactory> */
-    use Auditable, HasFactory, SoftDeletes;
+    use Auditable, HasFactory, ScopedToJurisdiction, SoftDeletes;
+
+    /**
+     * @param  Builder<static>  $query
+     * @param  list<int>  $chapterIds
+     */
+    protected static function constrainToChapters(Builder $query, array $chapterIds): void
+    {
+        $query->whereIn($query->getModel()->qualifyColumn('chapter_id'), $chapterIds);
+    }
 
     /**
      * @var list<string>
@@ -121,7 +131,8 @@ class Member extends Model
      */
     public function sponsor(): BelongsTo
     {
-        return $this->belongsTo(Member::class, 'sponsor_id');
+        // A sponsor may belong to a club outside the viewer's jurisdiction; showing their name is fine.
+        return $this->belongsTo(Member::class, 'sponsor_id')->withoutGlobalScope(self::JURISDICTION_SCOPE);
     }
 
     /**

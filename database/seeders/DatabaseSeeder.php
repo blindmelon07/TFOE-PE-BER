@@ -7,6 +7,7 @@ use App\Enums\MemberStatus;
 use App\Enums\OfficerPosition;
 use App\Models\Billing;
 use App\Models\Chapter;
+use App\Models\District;
 use App\Models\FeeType;
 use App\Models\Member;
 use App\Models\Setting;
@@ -40,14 +41,20 @@ class DatabaseSeeder extends Seeder
             'email' => 'admin@example.com',
         ]);
 
-        User::factory()->role(User::ROLE_TREASURER)->create(['name' => 'Chapter Treasurer', 'email' => 'treasurer@example.com']);
-        User::factory()->role(User::ROLE_SECRETARY)->create(['name' => 'Chapter Secretary', 'email' => 'secretary@example.com']);
+        $sorsogon = District::factory()->create(['name' => 'Sorsogon Eagles District', 'code' => 'SED']);
+        $albay = District::factory()->create(['name' => 'Albay Eagles District', 'code' => 'AED']);
 
-        $chapter = Chapter::factory()->create(['name' => 'Alpha Chapter', 'code' => 'ALPHA', 'location' => 'Manila']);
-        Chapter::factory()->create(['name' => 'Beta Chapter', 'code' => 'BETA', 'location' => 'Cebu']);
+        $chapter = Chapter::factory()->for($sorsogon)->create(['name' => 'Alpha Eagles Club', 'code' => 'ALPHA', 'location' => 'Sorsogon City']);
+        $beta = Chapter::factory()->for($sorsogon)->create(['name' => 'Beta Eagles Club', 'code' => 'BETA', 'location' => 'Bulan']);
+        $gamma = Chapter::factory()->for($albay)->create(['name' => 'Gamma Eagles Club', 'code' => 'GAMMA', 'location' => 'Legazpi City']);
 
-        $monthly = FeeType::factory()->create(['name' => 'Monthly Dues', 'code' => 'DUES', 'amount' => 20000, 'frequency' => FeeFrequency::Monthly]);
-        FeeType::factory()->create(['name' => 'Annual Membership Fee', 'code' => 'ANNUAL', 'amount' => 100000, 'frequency' => FeeFrequency::Annual]);
+        User::factory()->role(User::ROLE_TREASURER)->atRegion()->create(['name' => 'Regional Treasurer', 'email' => 'regional@example.com']);
+        User::factory()->role(User::ROLE_TREASURER)->atDistrict($sorsogon)->create(['name' => 'District Treasurer', 'email' => 'district@example.com']);
+        User::factory()->role(User::ROLE_TREASURER)->atClub($chapter)->create(['name' => 'Club Treasurer', 'email' => 'treasurer@example.com']);
+        User::factory()->role(User::ROLE_SECRETARY)->atClub($chapter)->create(['name' => 'Club Secretary', 'email' => 'secretary@example.com']);
+
+        $monthly = FeeType::factory()->create(['name' => 'Monthly Dues', 'code' => 'DUES', 'amount' => 20000, 'district_share' => 3000, 'region_share' => 2000, 'frequency' => FeeFrequency::Monthly]);
+        FeeType::factory()->create(['name' => 'Annual Membership Fee', 'code' => 'ANNUAL', 'amount' => 100000, 'district_share' => 30000, 'region_share' => 20000, 'frequency' => FeeFrequency::Annual]);
         FeeType::factory()->oneTime()->create(['name' => 'Initiation Fee', 'code' => 'INIT', 'amount' => 250000]);
 
         $portalMember = Member::factory()->withUser()->create([
@@ -64,7 +71,14 @@ class DatabaseSeeder extends Seeder
             ->sequence(fn ($sequence) => ['member_no' => sprintf('BER-2026-%04d', $sequence->index + 2)])
             ->create(['chapter_id' => $chapter->id]);
 
-        Setting::put('sequence.member.'.now()->format('Y'), '25');
+        foreach ([$beta, $gamma] as $index => $club) {
+            Member::factory()
+                ->count(8)
+                ->sequence(fn ($sequence) => ['member_no' => sprintf('BER-2026-%04d', 26 + ($index * 8) + $sequence->index)])
+                ->create(['chapter_id' => $club->id]);
+        }
+
+        Setting::put('sequence.member.'.now()->format('Y'), '41');
 
         $portalMember->officerTerms()->create([
             'chapter_id' => $chapter->id,
@@ -80,6 +94,7 @@ class DatabaseSeeder extends Seeder
                 'description' => $monthly->name,
                 'period_label' => $month->format('Y-m'),
                 'amount' => $monthly->amount,
+                ...$monthly->sharesFor($monthly->amount),
                 'due_date' => $month->endOfMonth()->toDateString(),
             ]);
         }

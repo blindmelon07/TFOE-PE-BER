@@ -13,6 +13,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\MemberRequest;
 use App\Models\AuditLog;
 use App\Models\Chapter;
+use App\Models\District;
 use App\Models\Member;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,12 +24,13 @@ class MemberController extends Controller
 {
     public function index(Request $request): Response
     {
-        $filters = $request->only(['search', 'chapter_id', 'status', 'batch']);
+        $filters = $request->only(['search', 'district_id', 'chapter_id', 'status', 'batch']);
 
         $members = Member::query()
             ->with('chapter:id,name')
             ->search($filters['search'] ?? null)
             ->when($filters['chapter_id'] ?? null, fn ($query, $id) => $query->where('chapter_id', $id))
+            ->when($filters['district_id'] ?? null, fn ($query, $id) => $query->whereRelation('chapter', 'district_id', $id))
             ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
             ->when($filters['batch'] ?? null, fn ($query, $batch) => $query->where('batch_name', 'like', "%{$batch}%"))
             ->orderBy('last_name')
@@ -40,7 +42,8 @@ class MemberController extends Controller
         return Inertia::render('members/index', [
             'members' => $members,
             'filters' => $filters,
-            'chapters' => Chapter::query()->orderBy('name')->get(['id', 'name']),
+            'chapters' => Chapter::query()->orderBy('name')->get(['id', 'name', 'district_id']),
+            'districts' => District::query()->orderBy('name')->get(['id', 'name']),
             'statuses' => MemberStatus::options(),
         ]);
     }

@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\PaymentMethod;
+use App\Http\Requests\Concerns\ChecksJurisdiction;
 use App\Support\Money;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -10,6 +11,8 @@ use Illuminate\Validation\Rule;
 
 class RecordPaymentRequest extends FormRequest
 {
+    use ChecksJurisdiction;
+
     public function authorize(): bool
     {
         return $this->user()?->can('payments.record') ?? false;
@@ -21,7 +24,7 @@ class RecordPaymentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'member_id' => ['required', 'integer', Rule::exists('members', 'id')->whereNull('deleted_at')],
+            'member_id' => ['required', 'integer', $this->manageableMemberRule()],
             'method' => ['required', Rule::enum(PaymentMethod::class)->only(PaymentMethod::manual())],
             'paid_at' => ['required', 'date', 'before_or_equal:now'],
             'remarks' => ['nullable', 'string', 'max:255'],

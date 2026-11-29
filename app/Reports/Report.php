@@ -143,6 +143,37 @@ abstract class Report
         return $parts === [] ? 'All records' : implode(' · ', $parts);
     }
 
+    /**
+     * District and Club filter fields, limited to what the signed-in officer may see.
+     *
+     * @return list<Filter>
+     */
+    protected function orgFilterFields(): array
+    {
+        return [
+            ['name' => 'district_id', 'label' => 'District', 'type' => 'select', 'options' => ReportOptions::districts()],
+            ['name' => 'chapter_id', 'label' => 'Club', 'type' => 'select', 'options' => ReportOptions::chapters()],
+        ];
+    }
+
+    /**
+     * Apply the District and Club filters to a query that has a club (chapter) id column.
+     *
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
+     */
+    protected function applyOrgFilters(Builder $query, string $chapterColumn = 'chapter_id'): Builder
+    {
+        return $query
+            ->when($this->filter('chapter_id'), fn (Builder $query, mixed $id) => $query->where($chapterColumn, $id))
+            ->when($this->filter('district_id'), fn (Builder $query, mixed $id) => $query->whereIn(
+                $chapterColumn,
+                fn ($chapters) => $chapters->select('id')->from('chapters')->where('district_id', $id),
+            ));
+    }
+
     protected function filter(string $key): mixed
     {
         $value = $this->filters[$key] ?? null;

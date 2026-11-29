@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Chapter;
 use App\Models\Member;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -44,11 +45,22 @@ expect()->extend('toBeOne', function () {
 */
 
 /**
- * Create a back-office user with the given role.
+ * Create a back-office user with the given role. Officers other than the admin are regional officers,
+ * so they see every club but cannot change club records.
  */
 function staff(string $role = User::ROLE_ADMIN): User
 {
-    return User::factory()->role($role)->create();
+    $factory = User::factory()->role($role);
+
+    return ($role === User::ROLE_ADMIN ? $factory : $factory->atRegion())->create();
+}
+
+/**
+ * Create a club-level officer who manages the given club.
+ */
+function clubOfficer(string $role, Chapter $chapter): User
+{
+    return User::factory()->role($role)->atClub($chapter)->create();
 }
 
 /**

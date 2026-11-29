@@ -316,7 +316,7 @@ function ProfileTab({ member }: { member: Member }) {
                                     </span>
                                 ),
                             },
-                            { label: 'Chapter', value: member.chapter?.name },
+                            { label: 'Club', value: member.chapter?.name },
                             { label: 'Batch', value: member.batch_name ?? '—' },
                             {
                                 label: 'Initiated',
@@ -639,7 +639,7 @@ function OfficerTermsTab({ member, officerTerms, chapters, positions }: Props) {
                     <thead>
                         <tr>
                             <Th>Position</Th>
-                            <Th>Chapter</Th>
+                            <Th>Club</Th>
                             <Th>Term</Th>
                             <Th />
                         </tr>
@@ -712,7 +712,7 @@ function OfficerTermsTab({ member, officerTerms, chapters, positions }: Props) {
                                 />
                             </Field>
                             <Field
-                                label="Chapter"
+                                label="Club"
                                 htmlFor="term_chapter"
                                 error={errors.chapter_id}
                             >

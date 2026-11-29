@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Concerns\Auditable;
+use App\Concerns\ScopedToJurisdiction;
 use App\Enums\DocumentType;
 use App\Enums\PaymentChannel;
 use App\Enums\PaymentMethod;
@@ -10,6 +11,7 @@ use App\Enums\PaymentStatus;
 use Database\Factories\PaymentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -54,7 +56,16 @@ use Illuminate\Support\Str;
 class Payment extends Model
 {
     /** @use HasFactory<PaymentFactory> */
-    use Auditable, HasFactory;
+    use Auditable, HasFactory, ScopedToJurisdiction;
+
+    /**
+     * @param  Builder<static>  $query
+     * @param  list<int>  $chapterIds
+     */
+    protected static function constrainToChapters(Builder $query, array $chapterIds): void
+    {
+        static::constrainMemberOwnedToChapters($query, $chapterIds);
+    }
 
     protected static function booted(): void
     {
@@ -101,6 +112,16 @@ class Payment extends Model
     public function billings(): BelongsToMany
     {
         return $this->belongsToMany(Billing::class, 'payment_items')->withPivot('amount')->withTimestamps();
+    }
+
+    /**
+     * Remittances that include this payment, current and released.
+     *
+     * @return BelongsToMany<Remittance, $this>
+     */
+    public function remittances(): BelongsToMany
+    {
+        return $this->belongsToMany(Remittance::class, 'remittance_payment')->withPivot(['type', 'amount', 'active'])->withTimestamps();
     }
 
     /**
