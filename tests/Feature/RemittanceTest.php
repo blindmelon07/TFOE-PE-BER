@@ -112,11 +112,16 @@ describe('shares', function () {
             ->region_share->toBe(10000);
     });
 
-    it('refuses shares larger than the fee', function () {
+    it('takes shares only from line items, never from typed-in share fields', function () {
         $this->actingAs(staff(User::ROLE_TREASURER))->post(route('fee-types.store'), [
             'name' => 'Assessment', 'code' => 'ASSESS', 'amount' => '100', 'frequency' => 'annual',
             'district_share' => '60', 'region_share' => '50',
-        ])->assertSessionHasErrors('district_share');
+        ])->assertSessionHasNoErrors();
+
+        expect(FeeType::query()->where('code', 'ASSESS')->sole())
+            ->amount->toBe(10000)
+            ->district_share->toBe(0)
+            ->region_share->toBe(0);
     });
 });
 

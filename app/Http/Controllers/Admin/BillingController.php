@@ -59,13 +59,15 @@ class BillingController extends Controller
         $amount = Money::toCentavos($request->validated('amount'));
         $feeType = $request->validated('fee_type_id') ? FeeType::query()->find($request->integer('fee_type_id')) : null;
 
-        Billing::create([
+        $billing = Billing::create([
             ...$request->validated(),
-            ...($feeType?->sharesFor($amount) ?? ['district_share' => 0, 'region_share' => 0]),
+            ...($feeType?->sharesFor($amount) ?? ['district_share' => 0, 'region_share' => 0, 'national_share' => 0]),
             'amount' => $amount,
             'status' => BillingStatus::Unpaid,
             'generated_by' => $request->user()?->id,
         ]);
+
+        $billing->items()->createMany($feeType?->billingItemsFor($amount) ?? []);
 
         $this->toast('Billing created.');
 

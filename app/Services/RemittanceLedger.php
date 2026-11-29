@@ -34,7 +34,7 @@ class RemittanceLedger
      */
     public function eligiblePayments(
         RemittanceType $type,
-        District $district,
+        ?District $district,
         ?Chapter $chapter,
         ?CarbonInterface $from,
         CarbonInterface $to,
@@ -54,29 +54,27 @@ class RemittanceLedger
                 'share_amount',
             )
             ->where('payments.status', PaymentStatus::Paid)
-            ->where('payments.channel', $type->channel())
+            ->where(function ($query) use ($type): void {
+                foreach ($type->channels() as $channel) {
+                    $query->orWhere(fn ($query) => $query
+                        ->where('payments.channel', $channel)
+                        ->when($type->prerequisiteFor($channel), fn ($query, RemittanceType $prerequisite) => $this->whereLegConfirmed($query, $prerequisite)));
+                }
+            })
             ->where('payments.paid_at', '<=', $to->endOfDay())
             ->when($from, fn ($query, CarbonInterface $from) => $query->where('payments.paid_at', '>=', $from->startOfDay()))
-            ->whereIn('payments.member_id', fn (QueryBuilder $members) => $members
+            ->when($district, fn ($query, District $district) => $query->whereIn('payments.member_id', fn (QueryBuilder $members) => $members
                 ->select('members.id')
                 ->from('members')
                 ->join('chapters', 'chapters.id', '=', 'members.chapter_id')
                 ->where('chapters.district_id', $district->id)
-                ->when($chapter, fn (QueryBuilder $query, Chapter $chapter) => $query->where('members.chapter_id', $chapter->id)))
+                ->when($chapter, fn (QueryBuilder $query, Chapter $chapter) => $query->where('members.chapter_id', $chapter->id))))
             ->whereNotExists(fn (QueryBuilder $links) => $links
                 ->selectRaw('1')
                 ->from('remittance_payment')
                 ->whereColumn('remittance_payment.payment_id', 'payments.id')
                 ->where('remittance_payment.type', $type->value)
                 ->where('remittance_payment.active', true))
-            ->when($type->prerequisite(), fn ($query, RemittanceType $prerequisite) => $query->whereExists(fn (QueryBuilder $links) => $links
-                ->selectRaw('1')
-                ->from('remittance_payment')
-                ->join('remittances', 'remittances.id', '=', 'remittance_payment.remittance_id')
-                ->whereColumn('remittance_payment.payment_id', 'payments.id')
-                ->where('remittance_payment.type', $prerequisite->value)
-                ->where('remittance_payment.active', true)
-                ->where('remittances.status', RemittanceStatus::Confirmed->value)))
             ->orderBy('payments.paid_at')
             ->orderBy('payments.id')
             ->get()
@@ -85,9 +83,29 @@ class RemittanceLedger
     }
 
     /**
-     * The district and club a sender remits between for a leg.
+     * Limit payments to those whose share on the given leg has been confirmed as received.
      *
-     * @return array{0: District, 1: Chapter|null}
+     * @template TQuery of \Illuminate\Database\Eloquent\Builder<Payment>
+     *
+     * @param  TQuery  $query
+     * @return TQuery
+     */
+    private function whereLegConfirmed($query, RemittanceType $leg)
+    {
+        return $query->whereExists(fn (QueryBuilder $links) => $links
+            ->selectRaw('1')
+            ->from('remittance_payment')
+            ->join('remittances', 'remittances.id', '=', 'remittance_payment.remittance_id')
+            ->whereColumn('remittance_payment.payment_id', 'payments.id')
+            ->where('remittance_payment.type', $leg->value)
+            ->where('remittance_payment.active', true)
+            ->where('remittances.status', RemittanceStatus::Confirmed->value));
+    }
+
+    /**
+     * The district and club a sender remits between for a leg (both null for National).
+     *
+     * @return array{0: District|null, 1: Chapter|null}
      *
      * @throws ValidationException
      */
@@ -96,6 +114,7 @@ class RemittanceLedger
         return match ($type) {
             RemittanceType::ClubToDistrict => $this->clubAndItsDistrict($sender),
             RemittanceType::DistrictToRegion => [$this->sendersDistrict($sender), null],
+            RemittanceType::RegionToNational => [null, null],
             RemittanceType::DistrictToClub => [
                 $district = $this->sendersDistrict($sender),
                 $this->find(Chapter::query()->withoutGlobalScope(Chapter::JURISDICTION_SCOPE)->where('district_id', $district->id), $counterpartyId, 'club'),
@@ -140,8 +159,9 @@ class RemittanceLedger
                     'description' => $type->description(),
                     'counterparty_id' => $counterpartyId,
                     'counterparty' => match ($type->receiver()) {
+                        null => 'National',
                         JurisdictionLevel::Region => 'Region',
-                        JurisdictionLevel::District => $district->name,
+                        JurisdictionLevel::District => $district?->name ?? 'District',
                         JurisdictionLevel::Club => $chapter?->name ?? 'Club',
                     },
                     'amount' => (int) $payments->sum(fn (Payment $payment): int => (int) $payment->getAttribute('share_amount')),

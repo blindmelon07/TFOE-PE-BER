@@ -16,8 +16,9 @@ class BillingController extends PortalController
         $member = $this->member($request);
 
         return Inertia::render('portal/billings', [
-            'outstanding' => $member->billings()->outstanding()->orderBy('due_date')->orderBy('id')->get(),
+            'outstanding' => $member->billings()->with('items:id,billing_id,name,amount,allocation,sort_order')->outstanding()->orderBy('due_date')->orderBy('id')->get(),
             'history' => $member->billings()
+                ->with('items:id,billing_id,name,amount,allocation,sort_order')
                 ->whereNotIn('status', ['unpaid', 'partially_paid'])
                 ->latest()
                 ->orderByDesc('id')

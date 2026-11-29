@@ -20,6 +20,9 @@
         table.items { width: 100%; border-collapse: collapse; margin-top: 14px; }
         table.items th { background: #f3f4f6; text-align: left; padding: 6px; border-bottom: 1px solid #d1d5db; font-size: 10px; text-transform: uppercase; }
         table.items td { padding: 6px; border-bottom: 1px solid #e5e7eb; }
+        table.items tr.breakdown td { padding: 1px 6px; border-bottom: none; font-size: 9px; color: #4b5563; }
+        table.items tr.breakdown td.name { padding-left: 18px; }
+        table.items tr.breakdown-end td { padding-bottom: 6px; border-bottom: 1px solid #e5e7eb; }
         .num { text-align: right; }
         .total td { font-weight: bold; font-size: 13px; border-top: 2px solid #111827; border-bottom: none; }
         .sign { margin-top: 36px; width: 100%; }
@@ -67,6 +70,23 @@
             <td>{{ $item->billing->period_label ?? '—' }}</td>
             <td class="num">{{ number_format($item->amount / 100, 2) }}</td>
         </tr>
+        @php($breakdown = $item->billing->items)
+        @if ($breakdown->isNotEmpty())
+            @if ($item->amount === $item->billing->amount)
+                @foreach ($breakdown as $line)
+                    <tr class="breakdown {{ $loop->last ? 'breakdown-end' : '' }}">
+                        <td></td>
+                        <td class="name" colspan="2">{{ $line->name }}</td>
+                        <td class="num">{{ number_format($line->amount / 100, 2) }}</td>
+                    </tr>
+                @endforeach
+            @else
+                <tr class="breakdown breakdown-end">
+                    <td></td>
+                    <td class="name" colspan="3">Partial payment toward a &#8369; {{ number_format($item->billing->amount / 100, 2) }} billing.</td>
+                </tr>
+            @endif
+        @endif
     @endforeach
     <tr class="total">
         <td colspan="3">TOTAL AMOUNT RECEIVED</td>

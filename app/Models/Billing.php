@@ -27,6 +27,7 @@ use Illuminate\Support\Str;
  * @property int $amount_paid Amount in centavos
  * @property int $district_share Part of the amount owed to the district, in centavos
  * @property int $region_share Part of the amount owed to the region, in centavos
+ * @property int $national_share Part of the amount owed to National, in centavos
  * @property Carbon|null $due_date
  * @property BillingStatus $status
  * @property string|null $remarks
@@ -37,11 +38,22 @@ use Illuminate\Support\Str;
  * @property-read Member $member
  * @property-read FeeType|null $feeType
  */
-#[Fillable(['reference_no', 'member_id', 'fee_type_id', 'description', 'period_label', 'amount', 'amount_paid', 'district_share', 'region_share', 'due_date', 'status', 'remarks', 'generated_by'])]
+#[Fillable(['reference_no', 'member_id', 'fee_type_id', 'description', 'period_label', 'amount', 'amount_paid', 'district_share', 'region_share', 'national_share', 'due_date', 'status', 'remarks', 'generated_by'])]
 class Billing extends Model
 {
     /** @use HasFactory<BillingFactory> */
     use Auditable, HasFactory, ScopedToJurisdiction;
+
+    /**
+     * Shares default to zero: the money belongs to the club unless a share says otherwise.
+     *
+     * @var array<string, int>
+     */
+    protected $attributes = [
+        'district_share' => 0,
+        'region_share' => 0,
+        'national_share' => 0,
+    ];
 
     /**
      * @param  Builder<static>  $query
@@ -79,6 +91,7 @@ class Billing extends Model
             'amount_paid' => 'integer',
             'district_share' => 'integer',
             'region_share' => 'integer',
+            'national_share' => 'integer',
             'due_date' => 'date',
             'status' => BillingStatus::class,
         ];
@@ -100,12 +113,12 @@ class Billing extends Model
      * Shares are split in proportion to the amount paid, using cumulative totals so that partial
      * payments always add up to exactly the billing's shares once it is fully paid.
      *
-     * @return array{district_share: int, region_share: int}
+     * @return array{district_share: int, region_share: int, national_share: int}
      */
     public function sharesOfPayment(int $amount, int $alreadyPaid): array
     {
         if ($this->amount <= 0) {
-            return ['district_share' => 0, 'region_share' => 0];
+            return ['district_share' => 0, 'region_share' => 0, 'national_share' => 0];
         }
 
         $before = min($alreadyPaid, $this->amount);
@@ -115,6 +128,7 @@ class Billing extends Model
         return [
             'district_share' => $portion($this->district_share),
             'region_share' => $portion($this->region_share),
+            'national_share' => $portion($this->national_share),
         ];
     }
 
@@ -172,6 +186,16 @@ class Billing extends Model
     public function generator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'generated_by');
+    }
+
+    /**
+     * Line items copied from the fee type when the billing was issued.
+     *
+     * @return HasMany<BillingItem, $this>
+     */
+    public function items(): HasMany
+    {
+        return $this->hasMany(BillingItem::class)->orderBy('sort_order')->orderBy('id');
     }
 
     /**

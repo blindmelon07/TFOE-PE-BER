@@ -3,12 +3,13 @@
 namespace App\Http\Requests;
 
 use App\Enums\FeeFrequency;
+use App\Enums\ShareAllocation;
 use App\Models\FeeType;
 use App\Support\Money;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Validator;
 
 class FeeTypeRequest extends FormRequest
 {
@@ -17,9 +18,23 @@ class FeeTypeRequest extends FormRequest
         return $this->user()?->can('fee-types.manage') ?? false;
     }
 
+    /**
+     * Blank item rows are dropped. With items, the amount is their total.
+     */
     protected function prepareForValidation(): void
     {
-        $this->merge(['is_active' => $this->boolean('is_active')]);
+        $items = array_values(array_filter(
+            (array) $this->input('items', []),
+            fn (mixed $item): bool => is_array($item) && (filled($item['name'] ?? null) || filled($item['amount'] ?? null)),
+        ));
+
+        $this->merge([
+            'is_active' => $this->boolean('is_active'),
+            'items' => $items,
+            'amount' => $items === []
+                ? $this->input('amount')
+                : number_format(array_sum(array_map(fn (array $item): int => Money::toCentavos($item['amount'] ?? 0), $items)) / 100, 2, '.', ''),
+        ]);
     }
 
     /**
@@ -35,45 +50,51 @@ class FeeTypeRequest extends FormRequest
             'code' => ['required', 'string', 'max:20', 'alpha_dash', Rule::unique('fee_types', 'code')->ignore($feeType)],
             'description' => ['nullable', 'string', 'max:1000'],
             'amount' => ['required', 'numeric', 'min:1', 'max:10000000'],
-            'district_share' => ['nullable', 'numeric', 'min:0', 'max:10000000'],
-            'region_share' => ['nullable', 'numeric', 'min:0', 'max:10000000'],
             'frequency' => ['required', Rule::enum(FeeFrequency::class)],
             'is_active' => ['boolean'],
+            'items' => ['array', 'max:50'],
+            'items.*.name' => ['required', 'string', 'max:100'],
+            'items.*.amount' => ['required', 'numeric', 'min:0.01', 'max:10000000'],
+            'items.*.allocation' => ['required', Rule::enum(ShareAllocation::class)],
         ];
     }
 
     /**
-     * @return array<int, callable>
+     * @return array<string, string>
      */
-    public function after(): array
+    public function messages(): array
     {
         return [
-            function (Validator $validator): void {
-                if ($validator->errors()->isNotEmpty()) {
-                    return;
-                }
-
-                $data = $this->feeTypeData();
-
-                if ($data['amount'] < $data['district_share'] + $data['region_share']) {
-                    $validator->errors()->add('district_share', 'The district and regional shares cannot be more than the fee amount.');
-                }
-            },
+            'items.*.name.required' => 'Each line item needs a name.',
+            'items.*.amount.required' => 'Each line item needs an amount.',
+            'items.*.allocation.required' => 'Choose who each line item goes to.',
         ];
     }
 
     /**
-     * Validated data with the amount converted to centavos.
+     * Validated fee type columns with the amount converted to centavos.
      *
      * @return array<string, mixed>
      */
     public function feeTypeData(): array
     {
         return [
-            ...$this->validated(),
+            ...Arr::except($this->validated(), ['items']),
             'amount' => Money::toCentavos($this->validated('amount')),
-            'district_share' => Money::toCentavos($this->validated('district_share') ?? 0),
-            'region_share' => Money::toCentavos($this->validated('region_share') ?? 0),
         ];
+    }
+
+    /**
+     * Line items in centavos, in the order entered.
+     *
+     * @return list<array{name: string, amount: int, allocation: ShareAllocation}>
+     */
+    public function items(): array
+    {
+        return array_map(fn (array $item): array => [
+            'name' => trim($item['name']),
+            'amount' => Money::toCentavos($item['amount']),
+            'allocation' => ShareAllocation::from($item['allocation']),
+        ], array_values((array) $this->validated('items', [])));
     }
 }

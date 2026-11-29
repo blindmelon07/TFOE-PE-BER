@@ -24,7 +24,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call(RolesAndPermissionsSeeder::class);
+        $this->call([RolesAndPermissionsSeeder::class, ScheduleOfFeesSeeder::class]);
 
         foreach ([
             'org_name' => 'TFOE(PE) Sorsogon Eagles District',

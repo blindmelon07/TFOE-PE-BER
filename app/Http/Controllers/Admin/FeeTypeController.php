@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\FeeFrequency;
+use App\Enums\ShareAllocation;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\FeeTypeRequest;
 use App\Models\FeeType;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -15,14 +17,15 @@ class FeeTypeController extends Controller
     public function index(): Response
     {
         return Inertia::render('fee-types/index', [
-            'feeTypes' => FeeType::query()->withCount('billings')->orderBy('name')->get(),
+            'feeTypes' => FeeType::query()->with('items')->withCount('billings')->orderBy('name')->get(),
+            'allocations' => ShareAllocation::options(),
             'frequencies' => FeeFrequency::options(),
         ]);
     }
 
     public function store(FeeTypeRequest $request): RedirectResponse
     {
-        FeeType::create($request->feeTypeData());
+        DB::transaction(fn () => FeeType::create($request->feeTypeData())->syncItems($request->items()));
 
         $this->toast('Fee type created.');
 
@@ -31,7 +34,10 @@ class FeeTypeController extends Controller
 
     public function update(FeeTypeRequest $request, FeeType $feeType): RedirectResponse
     {
-        $feeType->update($request->feeTypeData());
+        DB::transaction(function () use ($request, $feeType): void {
+            $feeType->update($request->feeTypeData());
+            $feeType->syncItems($request->items());
+        });
 
         $this->toast('Fee type updated.');
 

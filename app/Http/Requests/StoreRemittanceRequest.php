@@ -32,7 +32,10 @@ class StoreRemittanceRequest extends FormRequest
             'remitted_on' => ['required', 'date', 'before_or_equal:today'],
             'transfer_reference' => ['nullable', 'string', 'max:100'],
             'remarks' => ['nullable', 'string', 'max:255'],
-            'proof' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'proof' => [
+                Rule::requiredIf(fn (): bool => RemittanceType::tryFrom((string) $this->input('type'))?->receiverIsExternal() ?? false),
+                'nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120',
+            ],
         ];
     }
 
@@ -44,6 +47,7 @@ class StoreRemittanceRequest extends FormRequest
         return [
             'payment_ids.required' => 'There are no payments to remit for this period.',
             'remitted_on.required' => 'Enter the date the money was handed over or transferred.',
+            'proof.required' => 'Attach the deposit slip or transfer receipt for the remittance to National.',
         ];
     }
 

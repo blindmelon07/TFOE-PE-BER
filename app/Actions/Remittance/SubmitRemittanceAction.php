@@ -39,7 +39,7 @@ class SubmitRemittanceAction
     public function handle(
         User $sender,
         RemittanceType $type,
-        District $district,
+        ?District $district,
         ?Chapter $chapter,
         ?CarbonInterface $from,
         CarbonInterface $to,
@@ -65,13 +65,16 @@ class SubmitRemittanceAction
 
                 $remittance = Remittance::create([
                     'type' => $type,
-                    'district_id' => $district->id,
+                    'district_id' => $type->involvesDistrict() ? $district?->id : null,
                     'chapter_id' => $type->involvesClub() ? $chapter?->id : null,
                     'period_from' => $from?->toDateString(),
                     'period_to' => $to->toDateString(),
                     'amount' => $amount,
                     'payment_count' => $payments->count(),
-                    'status' => RemittanceStatus::Submitted,
+                    // National does not use this system: the deposit is final once recorded with proof.
+                    'status' => $type->receiverIsExternal() ? RemittanceStatus::Confirmed : RemittanceStatus::Submitted,
+                    'decided_by' => $type->receiverIsExternal() ? $sender->id : null,
+                    'decided_at' => $type->receiverIsExternal() ? now() : null,
                     'remitted_on' => $details['remitted_on'],
                     'transfer_reference' => $details['transfer_reference'] ?? null,
                     'remarks' => $details['remarks'] ?? null,

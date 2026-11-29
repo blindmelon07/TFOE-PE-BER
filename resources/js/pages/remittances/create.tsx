@@ -19,6 +19,7 @@ type Props = {
     counterpartyId: number | null;
     sender: string;
     receiver: string;
+    receiverIsExternal: boolean;
     period: { from: string | null; to: string };
     payments: RemittancePayment[];
     total: number;
@@ -29,6 +30,7 @@ export default function RemittanceCreate({
     counterpartyId,
     sender,
     receiver,
+    receiverIsExternal,
     period,
     payments,
     total,
@@ -144,7 +146,11 @@ export default function RemittanceCreate({
                 <Card>
                     <CardHeader
                         title="Hand-over details"
-                        description={`Submit once the money has been given or transferred to ${receiver}. They will confirm receipt.`}
+                        description={
+                            receiverIsExternal
+                                ? `Record the deposit to ${receiver} with the deposit slip. National does not use this system, so the remittance is final once recorded.`
+                                : `Submit once the money has been given or transferred to ${receiver}. They will confirm receipt.`
+                        }
                     />
                     <CardBody>
                         <Form
@@ -230,12 +236,14 @@ export default function RemittanceCreate({
                                         error={errors.proof}
                                         hint="Photo or PDF of the deposit slip or transfer receipt (max 5 MB)."
                                         className="sm:col-span-2"
+                                        required={receiverIsExternal}
                                     >
                                         <Input
                                             id="proof"
                                             name="proof"
                                             type="file"
                                             accept="image/jpeg,image/png,image/webp,application/pdf"
+                                            required={receiverIsExternal}
                                         />
                                     </Field>
                                     <div className="sm:col-span-2">
@@ -252,7 +260,9 @@ export default function RemittanceCreate({
                                             type="submit"
                                             loading={processing}
                                         >
-                                            Submit remittance of {money(total)}
+                                            {receiverIsExternal
+                                                ? `Record deposit of ${money(total)}`
+                                                : `Submit remittance of ${money(total)}`}
                                         </Button>
                                     </div>
                                 </>

@@ -22,7 +22,7 @@ use Illuminate\Support\Str;
  * @property int $id
  * @property string $reference_no
  * @property RemittanceType $type
- * @property int $district_id
+ * @property int|null $district_id
  * @property int|null $chapter_id
  * @property Carbon|null $period_from
  * @property Carbon $period_to
@@ -40,7 +40,7 @@ use Illuminate\Support\Str;
  * @property string|null $decision_note
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read District $district
+ * @property-read District|null $district
  * @property-read Chapter|null $chapter
  */
 #[Fillable([
@@ -145,11 +145,12 @@ class Remittance extends Model
         return $this->partyName($this->type->receiver());
     }
 
-    private function partyName(JurisdictionLevel $level): string
+    private function partyName(?JurisdictionLevel $level): string
     {
         return match ($level) {
+            null => 'National',
             JurisdictionLevel::Region => 'Region',
-            JurisdictionLevel::District => $this->district->name,
+            JurisdictionLevel::District => $this->district?->name ?? 'District',
             JurisdictionLevel::Club => $this->chapter?->name ?? 'Club',
         };
     }

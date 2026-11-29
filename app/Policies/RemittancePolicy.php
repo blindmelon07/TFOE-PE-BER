@@ -47,9 +47,13 @@ class RemittancePolicy
         return $this->canDecide($user, $remittance, $remittance->type->sender());
     }
 
-    private function canDecide(User $user, Remittance $remittance, JurisdictionLevel $party): bool
+    /**
+     * A remittance to an outside receiver (National) is complete once recorded, so nobody decides it.
+     */
+    private function canDecide(User $user, Remittance $remittance, ?JurisdictionLevel $party): bool
     {
-        return $user->can('remittances.manage')
+        return $party !== null
+            && $user->can('remittances.manage')
             && $remittance->status === RemittanceStatus::Submitted
             && $this->isParty($user, $remittance, $party);
     }
