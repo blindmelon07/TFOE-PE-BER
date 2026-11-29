@@ -42,6 +42,8 @@ export function Toaster() {
                 push({ type: 'error', message: 'You do not have permission to do that.' });
             } else if (status === 419) {
                 push({ type: 'error', message: 'Your session expired. Please refresh the page.' });
+            } else if (status === 429) {
+                push({ type: 'error', message: 'Too many attempts. Please wait a minute and try again.' });
             } else if (status >= 500) {
                 push({ type: 'error', message: 'Something went wrong. Please try again.' });
             }

@@ -95,6 +95,76 @@ class PayMongoClient
         $this->request()->post("/checkout_sessions/{$checkoutSessionId}/expire")->throw();
     }
 
+    /**
+     * @return list<array{id: string, attributes: array<string, mixed>}>
+     *
+     * @throws RequestException|ConnectionException
+     */
+    public function listWebhooks(): array
+    {
+        $data = $this->request()->get('/webhooks')->throw()->json('data', []);
+
+        return array_values(array_map($this->webhookResource(...), is_array($data) ? $data : []));
+    }
+
+    /**
+     * Register a webhook endpoint. The response includes the signing `secret_key` (only returned on creation).
+     *
+     * @param  list<string>  $events
+     * @return array{id: string, attributes: array<string, mixed>}
+     *
+     * @throws RequestException|ConnectionException
+     */
+    public function createWebhook(string $url, array $events): array
+    {
+        return $this->webhookResource($this->request()
+            ->post('/webhooks', ['data' => ['attributes' => ['url' => $url, 'events' => $events]]])
+            ->throw()
+            ->json('data'));
+    }
+
+    /**
+     * Point an existing webhook to a new URL (the signing secret stays the same).
+     *
+     * @param  list<string>  $events
+     * @return array{id: string, attributes: array<string, mixed>}
+     *
+     * @throws RequestException|ConnectionException
+     */
+    public function updateWebhook(string $webhookId, string $url, array $events): array
+    {
+        return $this->webhookResource($this->request()
+            ->put("/webhooks/{$webhookId}", ['data' => ['attributes' => ['url' => $url, 'events' => $events]]])
+            ->throw()
+            ->json('data'));
+    }
+
+    /**
+     * @param  'enable'|'disable'  $action
+     *
+     * @throws RequestException|ConnectionException
+     */
+    public function toggleWebhook(string $webhookId, string $action): void
+    {
+        $this->request()->post("/webhooks/{$webhookId}/{$action}")->throw();
+    }
+
+    /**
+     * Normalize a webhook resource from the API into a predictable shape.
+     *
+     * @return array{id: string, attributes: array<string, mixed>}
+     */
+    private function webhookResource(mixed $resource): array
+    {
+        $resource = is_array($resource) ? $resource : [];
+        $attributes = $resource['attributes'] ?? [];
+
+        return [
+            'id' => is_string($resource['id'] ?? null) ? $resource['id'] : '',
+            'attributes' => is_array($attributes) ? $attributes : [],
+        ];
+    }
+
     public function isConfigured(): bool
     {
         return filled(config('services.paymongo.secret_key'));

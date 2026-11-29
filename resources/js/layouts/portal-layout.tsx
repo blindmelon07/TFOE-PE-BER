@@ -44,19 +44,21 @@ export default function PortalLayout({ children }: { children: ReactNode }) {
                             {org.short_name.slice(0, 3)}
                         </div>
                         <div className="hidden sm:block">
-                            <p className="text-sm font-semibold">{org.name}</p>
+                            <p className="text-sm font-semibold whitespace-nowrap">
+                                {org.name}
+                            </p>
                             <p className="text-xs text-brand-200">
                                 Member Portal
                             </p>
                         </div>
                     </Link>
-                    <nav className="hidden flex-1 items-center gap-1 md:flex">
+                    <nav className="hidden flex-1 items-center gap-1 lg:flex">
                         {items.map((item) => (
                             <Link
                                 key={item.href}
                                 href={item.href}
                                 className={cn(
-                                    'rounded-md px-3 py-2 text-sm font-medium',
+                                    'rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap',
                                     isActive(item.href)
                                         ? 'bg-white/12 text-white'
                                         : 'text-brand-100/80 hover:text-white',
@@ -77,7 +79,7 @@ export default function PortalLayout({ children }: { children: ReactNode }) {
                         )}
                         <Link
                             href={accountEdit.url()}
-                            className="hidden text-sm text-brand-100 hover:text-white sm:block"
+                            className="hidden text-sm whitespace-nowrap text-brand-100 hover:text-white sm:block"
                         >
                             {auth.user?.name}
                         </Link>
@@ -92,7 +94,7 @@ export default function PortalLayout({ children }: { children: ReactNode }) {
                         </Link>
                         <button
                             type="button"
-                            className="rounded-md p-2 text-brand-100 hover:bg-white/10 md:hidden"
+                            className="rounded-md p-2 text-brand-100 hover:bg-white/10 lg:hidden"
                             onClick={() => setOpen(!open)}
                             aria-label="Toggle navigation"
                         >
@@ -101,7 +103,7 @@ export default function PortalLayout({ children }: { children: ReactNode }) {
                     </div>
                 </div>
                 {open && (
-                    <nav className="flex flex-col gap-1 border-t border-white/10 px-4 py-3 md:hidden">
+                    <nav className="flex flex-col gap-1 border-t border-white/10 px-4 py-3 lg:hidden">
                         {items.map((item) => (
                             <Link
                                 key={item.href}

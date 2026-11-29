@@ -37,7 +37,7 @@ Route::get('/', fn () => auth()->check()
 Route::get('verify/{code}', VerifyDocumentController::class)->name('documents.verify');
 
 Route::post('webhooks/paymongo', PayMongoWebhookController::class)
-    ->middleware(['paymongo.signature', 'throttle:120,1'])
+    ->middleware(['paymongo.signature', 'throttle:webhooks'])
     ->name('webhooks.paymongo');
 
 /*
@@ -48,11 +48,11 @@ Route::post('webhooks/paymongo', PayMongoWebhookController::class)
 
 Route::middleware('guest')->group(function () {
     Route::get('login', [LoginController::class, 'create'])->name('login');
-    Route::post('login', [LoginController::class, 'store'])->middleware('throttle:20,1')->name('login.store');
+    Route::post('login', [LoginController::class, 'store'])->middleware('throttle:login')->name('login.store');
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])->name('password.request');
-    Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])->middleware('throttle:6,1')->name('password.email');
+    Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])->middleware('throttle:password-reset')->name('password.email');
     Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])->name('password.reset');
-    Route::post('reset-password', [NewPasswordController::class, 'store'])->middleware('throttle:6,1')->name('password.store');
+    Route::post('reset-password', [NewPasswordController::class, 'store'])->middleware('throttle:password-reset')->name('password.store');
 });
 
 Route::middleware('auth')->group(function () {
@@ -60,7 +60,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('account', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('account', [ProfileController::class, 'update'])->name('profile.update');
-    Route::put('account/password', [ProfileController::class, 'password'])->middleware('throttle:6,1')->name('profile.password');
+    Route::put('account/password', [ProfileController::class, 'password'])->middleware('throttle:sensitive')->name('profile.password');
 
     Route::get('documents/{document}/download', DocumentDownloadController::class)->name('documents.download');
 
@@ -135,7 +135,7 @@ Route::middleware('auth')->group(function () {
             Route::get('reports/{report}', [ReportController::class, 'show'])->name('reports.show');
             Route::get('reports/{report}/export/{format}', [ReportController::class, 'export'])
                 ->whereIn('format', ['pdf', 'xlsx', 'csv'])
-                ->middleware('throttle:30,1')
+                ->middleware('throttle:exports')
                 ->name('reports.export');
         });
 
@@ -150,7 +150,7 @@ Route::middleware('auth')->group(function () {
             Route::get('settings/users', [UserController::class, 'index'])->name('users.index');
             Route::post('settings/users', [UserController::class, 'store'])->name('users.store');
             Route::put('settings/users/{user}', [UserController::class, 'update'])->name('users.update');
-            Route::post('settings/users/{user}/reset-link', [UserController::class, 'sendResetLink'])->middleware('throttle:6,1')->name('users.reset-link');
+            Route::post('settings/users/{user}/reset-link', [UserController::class, 'sendResetLink'])->middleware('throttle:sensitive')->name('users.reset-link');
         });
     });
 
@@ -163,7 +163,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('member')->prefix('portal')->name('portal.')->group(function () {
         Route::get('/', Portal\DashboardController::class)->name('dashboard');
         Route::get('billings', [Portal\BillingController::class, 'index'])->name('billings.index');
-        Route::post('checkout', [Portal\BillingController::class, 'checkout'])->middleware('throttle:10,1')->name('checkout');
+        Route::post('checkout', [Portal\BillingController::class, 'checkout'])->middleware('throttle:checkout')->name('checkout');
         Route::get('payments', [Portal\PaymentController::class, 'index'])->name('payments.index');
         Route::get('payments/{payment}', [Portal\PaymentController::class, 'status'])->name('payments.status');
         Route::get('documents', [Portal\DocumentController::class, 'index'])->name('documents.index');

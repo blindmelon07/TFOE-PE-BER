@@ -5,11 +5,14 @@ namespace App\Providers;
 use App\Listeners\AuthEventSubscriber;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -33,6 +36,24 @@ class AppServiceProvider extends ServiceProvider
         Event::subscribe(AuthEventSubscriber::class);
 
         Gate::before(fn (User $user): ?bool => $user->hasRole(User::ROLE_ADMIN) ? true : null);
+
+        $this->configureRateLimiting();
+    }
+
+    /**
+     * Named limiters keep a separate counter per action, so heavy use of one feature
+     * (e.g. report exports) never blocks another (e.g. changing a password).
+     */
+    protected function configureRateLimiting(): void
+    {
+        $actor = fn (Request $request): string => (string) ($request->user()?->getAuthIdentifier() ?? $request->ip());
+
+        RateLimiter::for('login', fn (Request $request): Limit => Limit::perMinute(20)->by('login:'.$request->ip()));
+        RateLimiter::for('password-reset', fn (Request $request): Limit => Limit::perMinute(6)->by('password-reset:'.$request->ip()));
+        RateLimiter::for('sensitive', fn (Request $request): Limit => Limit::perMinute(6)->by('sensitive:'.$actor($request)));
+        RateLimiter::for('exports', fn (Request $request): Limit => Limit::perMinute(30)->by('exports:'.$actor($request)));
+        RateLimiter::for('checkout', fn (Request $request): Limit => Limit::perMinute(10)->by('checkout:'.$actor($request)));
+        RateLimiter::for('webhooks', fn (Request $request): Limit => Limit::perMinute(120)->by('webhooks:'.$request->ip()));
     }
 
     /**

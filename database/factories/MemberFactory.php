@@ -51,11 +51,18 @@ class MemberFactory extends Factory
      */
     public function withUser(): static
     {
-        return $this->state(fn (array $attributes): array => [
-            'user_id' => User::factory()->state([
-                'email' => $attributes['email'],
-                'name' => "{$attributes['first_name']} {$attributes['last_name']}",
-            ])->afterCreating(fn (User $user) => $user->assignRole(User::ROLE_MEMBER)),
-        ]);
+        // Runs after creation so the account uses the member's final email and name (including create() overrides).
+        return $this->afterCreating(function (Member $member): void {
+            if ($member->user_id !== null) {
+                return;
+            }
+
+            $user = User::factory()->role(User::ROLE_MEMBER)->create([
+                'email' => $member->email ?? fake()->unique()->safeEmail(),
+                'name' => "{$member->first_name} {$member->last_name}",
+            ]);
+
+            $member->user()->associate($user)->saveQuietly();
+        });
     }
 }
