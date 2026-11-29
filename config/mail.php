@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Support\Str;
+
 return [
 
     /*
@@ -46,7 +48,10 @@ return [
             'username' => env('MAIL_USERNAME'),
             'password' => env('MAIL_PASSWORD'),
             'timeout' => null,
-            'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
+            // Greet the SMTP server with the sender's domain (an IP such as 127.0.0.1 is rejected by some providers).
+            'local_domain' => env('MAIL_EHLO_DOMAIN', str_contains((string) env('MAIL_FROM_ADDRESS'), '@')
+                ? Str::afterLast((string) env('MAIL_FROM_ADDRESS'), '@')
+                : parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
 
         'ses' => [
