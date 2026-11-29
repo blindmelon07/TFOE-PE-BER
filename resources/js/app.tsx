@@ -24,7 +24,11 @@ void createInertiaApp({
             return PortalLayout;
         }
 
-        if (name.startsWith('verify/') || name === 'welcome') {
+        if (
+            name.startsWith('verify/') ||
+            name === 'welcome' ||
+            name === 'error-page'
+        ) {
             return null;
         }
 

@@ -16,6 +16,8 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Inertia\ExceptionResponse;
+use Inertia\Inertia;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -49,6 +51,8 @@ class AppServiceProvider extends ServiceProvider
         });
 
         $this->configureRateLimiting();
+
+        $this->configureErrorPages();
     }
 
     /**
@@ -65,6 +69,29 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('exports', fn (Request $request): Limit => Limit::perMinute(30)->by('exports:'.$actor($request)));
         RateLimiter::for('checkout', fn (Request $request): Limit => Limit::perMinute(10)->by('checkout:'.$actor($request)));
         RateLimiter::for('webhooks', fn (Request $request): Limit => Limit::perMinute(120)->by('webhooks:'.$request->ip()));
+    }
+
+    /**
+     * Page visits that fail render a branded error page instead of Laravel's plain one.
+     *
+     * Form submissions fall through to the default response so the Toaster can show an alert
+     * without navigating away from the form. Server errors keep the debug page while debugging.
+     */
+    protected function configureErrorPages(): void
+    {
+        Inertia::handleExceptionsUsing(function (ExceptionResponse $response): ?ExceptionResponse {
+            $status = $response->statusCode();
+            $handledStatuses = config('app.debug') ? [403, 404, 429] : [403, 404, 429, 500, 503];
+
+            if (! $response->request->isMethod('GET') || ! in_array($status, $handledStatuses, true)) {
+                return null;
+            }
+
+            return $response->render('error-page', [
+                'status' => $status,
+                'home_url' => $response->request->user()?->homeRoute() ?? route('login'),
+            ])->withSharedData();
+        });
     }
 
     /**
