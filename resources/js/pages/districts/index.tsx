@@ -7,6 +7,7 @@ import { Card, EmptyState, PageHeader } from '@/components/ui/card';
 import { Checkbox, Field, Input } from '@/components/ui/form';
 import { Modal } from '@/components/ui/modal';
 import { Table, Td, Th, Tr } from '@/components/ui/table';
+import { useGeneratedCode } from '@/hooks/use-generated-code';
 import { number } from '@/lib/format';
 import { index as chapters } from '@/routes/chapters';
 import { destroy, store, update } from '@/routes/districts';
@@ -125,33 +126,11 @@ export default function DistrictsIndex({
                 >
                     {({ errors, processing }) => (
                         <>
-                            <Field
-                                label="Name"
-                                htmlFor="name"
-                                error={errors.name}
-                                required
-                                className="sm:col-span-2"
-                            >
-                                <Input
-                                    id="name"
-                                    name="name"
-                                    defaultValue={current?.name}
-                                    required
-                                />
-                            </Field>
-                            <Field
-                                label="Code"
-                                htmlFor="code"
-                                error={errors.code}
-                                required
-                            >
-                                <Input
-                                    id="code"
-                                    name="code"
-                                    defaultValue={current?.code}
-                                    required
-                                />
-                            </Field>
+                            <NameAndCodeFields
+                                key={current?.id ?? 'new'}
+                                district={current}
+                                errors={errors}
+                            />
                             <label className="flex items-center gap-2 self-end pb-2 text-sm">
                                 <Checkbox
                                     name="is_active"
@@ -175,6 +154,46 @@ export default function DistrictsIndex({
                     )}
                 </Form>
             </Modal>
+        </>
+    );
+}
+
+/** Name and code inputs; the code fills in from the name. */
+function NameAndCodeFields({
+    district,
+    errors,
+}: {
+    district: District | null;
+    errors: Record<string, string>;
+}) {
+    const { nameProps, codeProps, codeGenerated } = useGeneratedCode(
+        district ? { name: district.name, code: district.code } : null,
+    );
+
+    return (
+        <>
+            <Field
+                label="Name"
+                htmlFor="name"
+                error={errors.name}
+                required
+                className="sm:col-span-2"
+            >
+                <Input id="name" name="name" {...nameProps} required />
+            </Field>
+            <Field
+                label="Code"
+                htmlFor="code"
+                error={errors.code}
+                hint="Filled in from the name. Edit it if you prefer another code."
+            >
+                <input
+                    type="hidden"
+                    name="code_generated"
+                    value={codeGenerated}
+                />
+                <Input id="code" name="code" {...codeProps} />
+            </Field>
         </>
     );
 }

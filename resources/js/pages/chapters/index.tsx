@@ -8,6 +8,7 @@ import { Card, EmptyState, PageHeader } from '@/components/ui/card';
 import { Checkbox, Field, Input, Select } from '@/components/ui/form';
 import { Modal } from '@/components/ui/modal';
 import { Table, Td, Th, Tr } from '@/components/ui/table';
+import { useGeneratedCode } from '@/hooks/use-generated-code';
 import { number } from '@/lib/format';
 import { destroy, store, update } from '@/routes/chapters';
 import type { Chapter, District } from '@/types';
@@ -134,58 +135,12 @@ export default function ChaptersIndex({ chapters, districts, filters }: Props) {
                 >
                     {({ errors, processing }) => (
                         <>
-                            <Field
-                                label="Name"
-                                htmlFor="name"
-                                error={errors.name}
-                                required
-                                className="sm:col-span-2"
-                            >
-                                <Input
-                                    id="name"
-                                    name="name"
-                                    defaultValue={current?.name}
-                                    required
-                                />
-                            </Field>
-                            <Field
-                                label="District"
-                                htmlFor="district_id"
-                                error={errors.district_id}
-                                required
-                                className="sm:col-span-2"
-                            >
-                                <Select
-                                    id="district_id"
-                                    name="district_id"
-                                    placeholder="Select district"
-                                    options={districts
-                                        .filter(
-                                            (d) =>
-                                                d.is_active ||
-                                                d.id === current?.district_id,
-                                        )
-                                        .map((d) => ({
-                                            value: d.id,
-                                            label: d.name,
-                                        }))}
-                                    defaultValue={current?.district_id ?? ''}
-                                    required
-                                />
-                            </Field>
-                            <Field
-                                label="Code"
-                                htmlFor="code"
-                                error={errors.code}
-                                required
-                            >
-                                <Input
-                                    id="code"
-                                    name="code"
-                                    defaultValue={current?.code}
-                                    required
-                                />
-                            </Field>
+                            <ClubNameDistrictCode
+                                key={current?.id ?? 'new'}
+                                club={current}
+                                districts={districts}
+                                errors={errors}
+                            />
                             <Field
                                 label="Location"
                                 htmlFor="location"
@@ -220,6 +175,68 @@ export default function ChaptersIndex({ chapters, districts, filters }: Props) {
                     )}
                 </Form>
             </Modal>
+        </>
+    );
+}
+
+/** Name, district, and code inputs; the code fills in from the name. */
+function ClubNameDistrictCode({
+    club,
+    districts,
+    errors,
+}: {
+    club: Chapter | null;
+    districts: Props['districts'];
+    errors: Record<string, string>;
+}) {
+    const { nameProps, codeProps, codeGenerated } = useGeneratedCode(
+        club ? { name: club.name, code: club.code } : null,
+    );
+
+    return (
+        <>
+            <Field
+                label="Name"
+                htmlFor="name"
+                error={errors.name}
+                required
+                className="sm:col-span-2"
+            >
+                <Input id="name" name="name" {...nameProps} required />
+            </Field>
+            <Field
+                label="District"
+                htmlFor="district_id"
+                error={errors.district_id}
+                required
+                className="sm:col-span-2"
+            >
+                <Select
+                    id="district_id"
+                    name="district_id"
+                    placeholder="Select district"
+                    options={districts
+                        .filter(
+                            (d) => d.is_active || d.id === club?.district_id,
+                        )
+                        .map((d) => ({ value: d.id, label: d.name }))}
+                    defaultValue={club?.district_id ?? ''}
+                    required
+                />
+            </Field>
+            <Field
+                label="Code"
+                htmlFor="code"
+                error={errors.code}
+                hint="Filled in from the name. Edit it if you prefer another code."
+            >
+                <input
+                    type="hidden"
+                    name="code_generated"
+                    value={codeGenerated}
+                />
+                <Input id="code" name="code" {...codeProps} />
+            </Field>
         </>
     );
 }

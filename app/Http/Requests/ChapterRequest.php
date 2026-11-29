@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\GeneratesCode;
 use App\Models\Chapter;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -9,6 +10,8 @@ use Illuminate\Validation\Rule;
 
 class ChapterRequest extends FormRequest
 {
+    use GeneratesCode;
+
     public function authorize(): bool
     {
         return $this->user()?->can('chapters.manage') ?? false;
@@ -17,6 +20,10 @@ class ChapterRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->merge(['is_active' => $this->boolean('is_active')]);
+
+        /** @var Chapter|null $chapter */
+        $chapter = $this->route('chapter');
+        $this->mergeGeneratedCode(Chapter::class, $chapter);
     }
 
     /**

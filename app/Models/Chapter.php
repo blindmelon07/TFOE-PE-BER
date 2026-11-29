@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Concerns\Auditable;
+use App\Concerns\HasGeneratedCode;
 use App\Concerns\ScopedToJurisdiction;
 use Database\Factories\ChapterFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -28,7 +29,7 @@ use Illuminate\Support\Carbon;
 class Chapter extends Model
 {
     /** @use HasFactory<ChapterFactory> */
-    use Auditable, HasFactory, ScopedToJurisdiction;
+    use Auditable, HasFactory, HasGeneratedCode, ScopedToJurisdiction;
 
     /**
      * @param  Builder<static>  $query

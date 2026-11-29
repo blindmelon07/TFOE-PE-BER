@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Concerns\Auditable;
+use App\Concerns\HasGeneratedCode;
 use App\Concerns\ScopedToJurisdiction;
 use Database\Factories\DistrictFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -26,7 +27,7 @@ use Illuminate\Support\Carbon;
 class District extends Model
 {
     /** @use HasFactory<DistrictFactory> */
-    use Auditable, HasFactory, ScopedToJurisdiction;
+    use Auditable, HasFactory, HasGeneratedCode, ScopedToJurisdiction;
 
     /**
      * @param  Builder<static>  $query
