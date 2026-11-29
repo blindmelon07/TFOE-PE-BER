@@ -53,8 +53,8 @@ class DatabaseSeeder extends Seeder
         User::factory()->role(User::ROLE_TREASURER)->atClub($chapter)->create(['name' => 'Club Treasurer', 'email' => 'treasurer@example.com']);
         User::factory()->role(User::ROLE_SECRETARY)->atClub($chapter)->create(['name' => 'Club Secretary', 'email' => 'secretary@example.com']);
 
-        $monthly = FeeType::factory()->create(['name' => 'Monthly Dues', 'code' => 'DUES', 'amount' => 20000, 'frequency' => FeeFrequency::Monthly]);
-        FeeType::factory()->create(['name' => 'Annual Membership Fee', 'code' => 'ANNUAL', 'amount' => 100000, 'frequency' => FeeFrequency::Annual]);
+        $monthly = FeeType::factory()->create(['name' => 'Monthly Dues', 'code' => 'DUES', 'amount' => 20000, 'district_share' => 3000, 'region_share' => 2000, 'frequency' => FeeFrequency::Monthly]);
+        FeeType::factory()->create(['name' => 'Annual Membership Fee', 'code' => 'ANNUAL', 'amount' => 100000, 'district_share' => 30000, 'region_share' => 20000, 'frequency' => FeeFrequency::Annual]);
         FeeType::factory()->oneTime()->create(['name' => 'Initiation Fee', 'code' => 'INIT', 'amount' => 250000]);
 
         $portalMember = Member::factory()->withUser()->create([
@@ -94,6 +94,7 @@ class DatabaseSeeder extends Seeder
                 'description' => $monthly->name,
                 'period_label' => $month->format('Y-m'),
                 'amount' => $monthly->amount,
+                ...$monthly->sharesFor($monthly->amount),
                 'due_date' => $month->endOfMonth()->toDateString(),
             ]);
         }

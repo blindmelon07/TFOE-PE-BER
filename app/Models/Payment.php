@@ -115,6 +115,16 @@ class Payment extends Model
     }
 
     /**
+     * Remittances that include this payment, current and released.
+     *
+     * @return BelongsToMany<Remittance, $this>
+     */
+    public function remittances(): BelongsToMany
+    {
+        return $this->belongsToMany(Remittance::class, 'remittance_payment')->withPivot(['type', 'amount', 'active'])->withTimestamps();
+    }
+
+    /**
      * @return BelongsTo<User, $this>
      */
     public function recorder(): BelongsTo

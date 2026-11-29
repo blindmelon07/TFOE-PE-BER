@@ -60,6 +60,10 @@ const statusTones: Record<string, Tone> = {
     // documents
     valid: 'green',
     revoked: 'red',
+    // remittances
+    submitted: 'amber',
+    confirmed: 'green',
+    rejected: 'red',
 };
 
 export function StatusBadge({ status }: { status: string }) {

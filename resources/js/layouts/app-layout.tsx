@@ -14,6 +14,7 @@ import {
     ReceiptIcon,
     ShieldIcon,
     TagIcon,
+    TransferIcon,
     UserIcon,
     UsersIcon,
     WalletIcon,
@@ -33,6 +34,7 @@ import { index as members } from '@/routes/members';
 import { index as payments } from '@/routes/payments';
 import { dashboard as portalDashboard } from '@/routes/portal';
 import { edit as profileEdit } from '@/routes/profile';
+import { index as remittances } from '@/routes/remittances';
 import { index as reports } from '@/routes/reports';
 import { edit as settingsEdit } from '@/routes/settings';
 import { index as users } from '@/routes/users';
@@ -95,6 +97,12 @@ const groups: NavGroup[] = [
                 href: payments.url(),
                 icon: WalletIcon,
                 permission: 'payments.view',
+            },
+            {
+                label: 'Remittances',
+                href: remittances.url(),
+                icon: TransferIcon,
+                permission: 'remittances.view',
             },
             {
                 label: 'Fee Types',

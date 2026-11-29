@@ -54,6 +54,7 @@ class GenerateBillingsAction
                         'period_label' => $periodLabel,
                         'amount' => $feeType->amount,
                         'amount_paid' => 0,
+                        ...$feeType->sharesFor($feeType->amount),
                         'due_date' => $dueDate?->toDateString(),
                         'status' => BillingStatus::Unpaid->value,
                         'generated_by' => $generatedBy?->id,

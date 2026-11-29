@@ -46,6 +46,7 @@ export default function FeeTypesIndex({
                                 <Th>Code</Th>
                                 <Th>Frequency</Th>
                                 <Th className="text-right">Amount</Th>
+                                <Th className="text-right">Shares</Th>
                                 <Th className="text-right">Billings</Th>
                                 <Th>Status</Th>
                                 <Th />
@@ -70,6 +71,28 @@ export default function FeeTypesIndex({
                                     <Td>{frequencyLabel(feeType.frequency)}</Td>
                                     <Td className="text-right font-medium tabular-nums">
                                         {money(feeType.amount)}
+                                    </Td>
+                                    <Td className="text-right text-xs text-fg-muted tabular-nums">
+                                        {feeType.district_share +
+                                            feeType.region_share >
+                                        0 ? (
+                                            <>
+                                                <p>
+                                                    District{' '}
+                                                    {money(
+                                                        feeType.district_share,
+                                                    )}
+                                                </p>
+                                                <p>
+                                                    Region{' '}
+                                                    {money(
+                                                        feeType.region_share,
+                                                    )}
+                                                </p>
+                                            </>
+                                        ) : (
+                                            'Club keeps all'
+                                        )}
                                     </Td>
                                     <Td className="text-right tabular-nums">
                                         {number(feeType.billings_count)}
@@ -173,6 +196,50 @@ export default function FeeTypesIndex({
                                     required
                                 />
                             </Field>
+                            <Field
+                                label="District share (₱)"
+                                htmlFor="district_share"
+                                error={errors.district_share}
+                            >
+                                <Input
+                                    id="district_share"
+                                    name="district_share"
+                                    type="number"
+                                    step="0.01"
+                                    min="0"
+                                    defaultValue={
+                                        current
+                                            ? toPesoInput(
+                                                  current.district_share,
+                                              )
+                                            : '0'
+                                    }
+                                />
+                            </Field>
+                            <Field
+                                label="Regional share (₱)"
+                                htmlFor="region_share"
+                                error={errors.region_share}
+                            >
+                                <Input
+                                    id="region_share"
+                                    name="region_share"
+                                    type="number"
+                                    step="0.01"
+                                    min="0"
+                                    defaultValue={
+                                        current
+                                            ? toPesoInput(current.region_share)
+                                            : '0'
+                                    }
+                                />
+                            </Field>
+                            <p className="-mt-2 text-xs text-fg-subtle sm:col-span-2">
+                                Fixed amounts remitted to the district and the
+                                region from each fully paid billing. The club
+                                keeps the rest. Changes apply to billings issued
+                                from now on.
+                            </p>
                             <Field
                                 label="Frequency"
                                 htmlFor="frequency"

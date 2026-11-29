@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Listeners\AuthEventSubscriber;
+use App\Models\Remittance;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -35,7 +36,17 @@ class AppServiceProvider extends ServiceProvider
 
         Event::subscribe(AuthEventSubscriber::class);
 
-        Gate::before(fn (User $user): ?bool => $user->hasRole(User::ROLE_ADMIN) ? true : null);
+        Gate::before(function (User $user, string $ability, array $arguments): ?bool {
+            // Remittance actions record which officer handed over or received money, so admins
+            // go through the policy like everyone else (they may view, but not act as a party).
+            $subject = $arguments[0] ?? null;
+
+            if ($subject === Remittance::class || $subject instanceof Remittance) {
+                return null;
+            }
+
+            return $user->hasRole(User::ROLE_ADMIN) ? true : null;
+        });
 
         $this->configureRateLimiting();
     }

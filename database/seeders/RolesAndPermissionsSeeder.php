@@ -27,6 +27,8 @@ class RolesAndPermissionsSeeder extends Seeder
         'payments.view',
         'payments.record',
         'payments.void',
+        'remittances.view',
+        'remittances.manage',
         'documents.view',
         'documents.issue',
         'documents.revoke',
@@ -44,8 +46,8 @@ class RolesAndPermissionsSeeder extends Seeder
      */
     public const array ROLE_PERMISSIONS = [
         User::ROLE_PRESIDENT => [
-            'dashboard.view', 'members.view', 'billings.view', 'payments.view', 'documents.view', 'documents.issue',
-            'reports.view', 'reports.financial', 'audit.view',
+            'dashboard.view', 'members.view', 'billings.view', 'payments.view', 'remittances.view', 'documents.view',
+            'documents.issue', 'reports.view', 'reports.financial', 'audit.view',
         ],
         User::ROLE_SECRETARY => [
             'dashboard.view', 'members.view', 'members.manage', 'chapters.manage', 'officers.manage', 'billings.view',
@@ -53,7 +55,8 @@ class RolesAndPermissionsSeeder extends Seeder
         ],
         User::ROLE_TREASURER => [
             'dashboard.view', 'members.view', 'fee-types.manage', 'billings.view', 'billings.manage', 'payments.view',
-            'payments.record', 'payments.void', 'documents.view', 'reports.view', 'reports.financial',
+            'payments.record', 'payments.void', 'remittances.view', 'remittances.manage', 'documents.view', 'reports.view',
+            'reports.financial',
         ],
         User::ROLE_MEMBER => [],
     ];

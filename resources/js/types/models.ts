@@ -110,6 +110,8 @@ export type FeeType = {
     code: string;
     description: string | null;
     amount: number;
+    district_share: number;
+    region_share: number;
     frequency: string;
     is_active: boolean;
     billings_count?: number;
@@ -221,4 +223,54 @@ export type MemberLookup = {
     chapter: string;
     status: string;
     balance: number;
+};
+
+export type RemittanceSummary = {
+    id: number;
+    reference_no: string;
+    type: string;
+    type_label: string;
+    description: string;
+    sender: string;
+    receiver: string;
+    amount: number;
+    payment_count: number;
+    status: 'submitted' | 'confirmed' | 'rejected' | 'cancelled';
+    status_label: string;
+    remitted_on: string;
+    submitted_at: string;
+    submitted_by: string | null;
+};
+
+export type Remittance = RemittanceSummary & {
+    period_from: string | null;
+    period_to: string;
+    transfer_reference: string | null;
+    remarks: string | null;
+    has_proof: boolean;
+    decided_by: string | null;
+    decided_at: string | null;
+    decision_note: string | null;
+};
+
+export type RemittancePayment = {
+    id: number;
+    reference_no: string;
+    or_number: string | null;
+    paid_at: string | null;
+    member: string;
+    member_no: string;
+    club: string;
+    amount: number;
+    share: number;
+};
+
+export type PendingRemittance = {
+    type: string;
+    type_label: string;
+    description: string;
+    counterparty_id: number | null;
+    counterparty: string;
+    amount: number;
+    count: number;
 };

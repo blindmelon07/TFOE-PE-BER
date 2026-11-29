@@ -15,6 +15,7 @@ class ReportRegistry
         'collections' => CollectionsReport::class,
         'collections-summary' => CollectionsSummaryReport::class,
         'aging' => AgingReport::class,
+        'remittance-status' => RemittanceStatusReport::class,
         'statement' => StatementOfAccountReport::class,
         'officers' => OfficersRosterReport::class,
         'audit-log' => AuditLogReport::class,

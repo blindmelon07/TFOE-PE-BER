@@ -25,6 +25,8 @@ use Illuminate\Support\Str;
  * @property string|null $period_label
  * @property int $amount Amount in centavos
  * @property int $amount_paid Amount in centavos
+ * @property int $district_share Part of the amount owed to the district, in centavos
+ * @property int $region_share Part of the amount owed to the region, in centavos
  * @property Carbon|null $due_date
  * @property BillingStatus $status
  * @property string|null $remarks
@@ -35,7 +37,7 @@ use Illuminate\Support\Str;
  * @property-read Member $member
  * @property-read FeeType|null $feeType
  */
-#[Fillable(['reference_no', 'member_id', 'fee_type_id', 'description', 'period_label', 'amount', 'amount_paid', 'due_date', 'status', 'remarks', 'generated_by'])]
+#[Fillable(['reference_no', 'member_id', 'fee_type_id', 'description', 'period_label', 'amount', 'amount_paid', 'district_share', 'region_share', 'due_date', 'status', 'remarks', 'generated_by'])]
 class Billing extends Model
 {
     /** @use HasFactory<BillingFactory> */
@@ -75,6 +77,8 @@ class Billing extends Model
         return [
             'amount' => 'integer',
             'amount_paid' => 'integer',
+            'district_share' => 'integer',
+            'region_share' => 'integer',
             'due_date' => 'date',
             'status' => BillingStatus::class,
         ];
@@ -88,6 +92,30 @@ class Billing extends Model
         return Attribute::get(fn (): int => in_array($this->status, [BillingStatus::Waived, BillingStatus::Cancelled], true)
             ? 0
             : max(0, $this->amount - $this->amount_paid));
+    }
+
+    /**
+     * District and regional shares of a payment of $amount applied on top of $alreadyPaid.
+     *
+     * Shares are split in proportion to the amount paid, using cumulative totals so that partial
+     * payments always add up to exactly the billing's shares once it is fully paid.
+     *
+     * @return array{district_share: int, region_share: int}
+     */
+    public function sharesOfPayment(int $amount, int $alreadyPaid): array
+    {
+        if ($this->amount <= 0) {
+            return ['district_share' => 0, 'region_share' => 0];
+        }
+
+        $before = min($alreadyPaid, $this->amount);
+        $after = min($alreadyPaid + $amount, $this->amount);
+        $portion = fn (int $share): int => intdiv($share * $after, $this->amount) - intdiv($share * $before, $this->amount);
+
+        return [
+            'district_share' => $portion($this->district_share),
+            'region_share' => $portion($this->region_share),
+        ];
     }
 
     /**

@@ -36,6 +36,7 @@ export const BuildingIcon = base(
 export const MapIcon = base(
     <path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14" />,
 );
+export const TransferIcon = base(<path d="M4 8h13l-3-3M20 16H7l3 3" />);
 export const TagIcon = base(
     <>
         <path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z" />
