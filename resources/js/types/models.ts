@@ -1,0 +1,214 @@
+export type Option<T extends string | number = string> = {
+    value: T;
+    label: string;
+};
+
+export type Paginated<T> = {
+    data: T[];
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+    from: number | null;
+    to: number | null;
+    links: { url: string | null; label: string; active: boolean }[];
+};
+
+export type MemberStatus =
+    | 'applicant'
+    | 'active'
+    | 'inactive'
+    | 'suspended'
+    | 'alumni'
+    | 'expelled'
+    | 'deceased';
+
+export type BillingStatus =
+    | 'unpaid'
+    | 'partially_paid'
+    | 'paid'
+    | 'waived'
+    | 'cancelled';
+
+export type PaymentStatus =
+    | 'pending'
+    | 'paid'
+    | 'failed'
+    | 'expired'
+    | 'voided'
+    | 'refunded';
+
+export type Chapter = {
+    id: number;
+    name: string;
+    code?: string;
+    location?: string | null;
+    is_active?: boolean;
+    members_count?: number;
+};
+
+export type MemberSummary = {
+    id: number;
+    member_no: string;
+    first_name: string;
+    last_name: string;
+    middle_name?: string | null;
+    suffix?: string | null;
+    full_name: string;
+    photo_url?: string | null;
+};
+
+export type Member = MemberSummary & {
+    user_id: number | null;
+    chapter_id: number;
+    sponsor_id: number | null;
+    alias: string | null;
+    batch_name: string | null;
+    birthdate: string | null;
+    gender: string | null;
+    civil_status: string | null;
+    address: string | null;
+    mobile: string | null;
+    email: string | null;
+    initiated_at: string | null;
+    status: MemberStatus;
+    created_at: string;
+    chapter?: Chapter;
+    sponsor?: MemberSummary | null;
+    user?: {
+        id: number;
+        email: string;
+        is_active: boolean;
+        last_login_at: string | null;
+    } | null;
+    officer_terms?: OfficerTerm[];
+};
+
+export type OfficerTerm = {
+    id: number;
+    member_id: number;
+    chapter_id: number;
+    position: string;
+    term_start: string;
+    term_end: string | null;
+    chapter?: Chapter;
+};
+
+export type FeeType = {
+    id: number;
+    name: string;
+    code: string;
+    description: string | null;
+    amount: number;
+    frequency: string;
+    is_active: boolean;
+    billings_count?: number;
+};
+
+export type Billing = {
+    id: number;
+    reference_no: string;
+    member_id: number;
+    fee_type_id: number | null;
+    description: string;
+    period_label: string | null;
+    amount: number;
+    amount_paid: number;
+    balance: number;
+    due_date: string | null;
+    status: BillingStatus;
+    remarks: string | null;
+    created_at: string;
+    member?: MemberSummary;
+    fee_type?: { id: number; name: string } | null;
+};
+
+export type GeneratedDocument = {
+    id: number;
+    document_no: string;
+    type: string;
+    member_id: number;
+    payment_id: number | null;
+    verification_code: string;
+    issued_at: string;
+    valid_until: string | null;
+    revoked_at: string | null;
+    revoke_reason: string | null;
+    member?: MemberSummary;
+    issuer?: { id: number; name: string } | null;
+};
+
+export type PaymentItem = {
+    id: number;
+    billing_id: number;
+    amount: number;
+    billing: Pick<
+        Billing,
+        'id' | 'reference_no' | 'description' | 'period_label'
+    > &
+        Partial<Billing>;
+};
+
+export type Payment = {
+    id: number;
+    reference_no: string;
+    or_number: string | null;
+    member_id: number;
+    channel: 'online' | 'manual';
+    method: string | null;
+    amount: number;
+    status: PaymentStatus;
+    paymongo_checkout_id: string | null;
+    paymongo_payment_id: string | null;
+    checkout_url: string | null;
+    paid_at: string | null;
+    remarks: string | null;
+    voided_at: string | null;
+    void_reason: string | null;
+    created_at: string;
+    member?: MemberSummary & { email?: string | null };
+    items?: PaymentItem[];
+    recorder?: { id: number; name: string } | null;
+    voider?: { id: number; name: string } | null;
+    receipt?: GeneratedDocument | null;
+};
+
+export type AuditEntry = {
+    id: number;
+    event: string;
+    description: string | null;
+    created_at: string;
+    user?: { id: number; name: string } | null;
+    old_values?: Record<string, unknown> | null;
+    new_values?: Record<string, unknown> | null;
+};
+
+export type ReportColumn = {
+    key: string;
+    label: string;
+    format?: 'text' | 'money' | 'date' | 'datetime' | 'number';
+    align?: 'left' | 'right';
+};
+
+export type ReportFilterField = {
+    name: string;
+    label: string;
+    type: 'select' | 'date' | 'text' | 'member' | 'boolean';
+    options?: Option<string | number>[];
+    required?: boolean;
+};
+
+export type SummaryItem = {
+    label: string;
+    value: number | string;
+    format?: 'money' | 'number' | 'text';
+};
+
+export type MemberLookup = {
+    id: number;
+    member_no: string;
+    full_name: string;
+    chapter: string;
+    status: string;
+    balance: number;
+};

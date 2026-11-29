@@ -1,0 +1,282 @@
+import { Link, usePage } from '@inertiajs/react';
+import type { ComponentType, ReactNode, SVGProps } from 'react';
+import { useState } from 'react';
+import {
+    BuildingIcon,
+    ChartIcon,
+    CogIcon,
+    FileIcon,
+    HomeIcon,
+    KeyIcon,
+    LogoutIcon,
+    MenuIcon,
+    ReceiptIcon,
+    ShieldIcon,
+    TagIcon,
+    UserIcon,
+    UsersIcon,
+    WalletIcon,
+} from '@/components/icons';
+import { Toaster } from '@/components/ui/toaster';
+import { useCan } from '@/hooks/use-can';
+import { cn } from '@/lib/utils';
+import { dashboard, logout } from '@/routes';
+import { index as auditLogs } from '@/routes/audit-logs';
+import { index as billings } from '@/routes/billings';
+import { index as chapters } from '@/routes/chapters';
+import { index as documents } from '@/routes/documents';
+import { index as feeTypes } from '@/routes/fee-types';
+import { index as members } from '@/routes/members';
+import { index as payments } from '@/routes/payments';
+import { dashboard as portalDashboard } from '@/routes/portal';
+import { edit as profileEdit } from '@/routes/profile';
+import { index as reports } from '@/routes/reports';
+import { edit as settingsEdit } from '@/routes/settings';
+import { index as users } from '@/routes/users';
+
+type NavItem = {
+    label: string;
+    href: string;
+    icon: ComponentType<SVGProps<SVGSVGElement>>;
+    permission?: string;
+};
+
+type NavGroup = { label: string; items: NavItem[] };
+
+const groups: NavGroup[] = [
+    {
+        label: 'Overview',
+        items: [
+            {
+                label: 'Dashboard',
+                href: dashboard.url(),
+                icon: HomeIcon,
+                permission: 'dashboard.view',
+            },
+        ],
+    },
+    {
+        label: 'Membership',
+        items: [
+            {
+                label: 'Members',
+                href: members.url(),
+                icon: UsersIcon,
+                permission: 'members.view',
+            },
+            {
+                label: 'Chapters',
+                href: chapters.url(),
+                icon: BuildingIcon,
+                permission: 'chapters.manage',
+            },
+        ],
+    },
+    {
+        label: 'Finance',
+        items: [
+            {
+                label: 'Billings',
+                href: billings.url(),
+                icon: ReceiptIcon,
+                permission: 'billings.view',
+            },
+            {
+                label: 'Payments',
+                href: payments.url(),
+                icon: WalletIcon,
+                permission: 'payments.view',
+            },
+            {
+                label: 'Fee Types',
+                href: feeTypes.url(),
+                icon: TagIcon,
+                permission: 'fee-types.manage',
+            },
+        ],
+    },
+    {
+        label: 'Records',
+        items: [
+            {
+                label: 'Documents',
+                href: documents.url(),
+                icon: FileIcon,
+                permission: 'documents.view',
+            },
+            {
+                label: 'Reports',
+                href: reports.url(),
+                icon: ChartIcon,
+                permission: 'reports.view',
+            },
+            {
+                label: 'Audit Trail',
+                href: auditLogs.url(),
+                icon: ShieldIcon,
+                permission: 'audit.view',
+            },
+        ],
+    },
+    {
+        label: 'Administration',
+        items: [
+            {
+                label: 'Users & Roles',
+                href: users.url(),
+                icon: KeyIcon,
+                permission: 'users.manage',
+            },
+            {
+                label: 'Settings',
+                href: settingsEdit.url(),
+                icon: CogIcon,
+                permission: 'settings.manage',
+            },
+        ],
+    },
+];
+
+export default function AppLayout({ children }: { children: ReactNode }) {
+    const { auth, org } = usePage().props;
+    const { url } = usePage();
+    const can = useCan();
+    const [mobileOpen, setMobileOpen] = useState(false);
+
+    const isActive = (href: string) => {
+        const path = new URL(href, window.location.origin).pathname;
+
+        return (
+            url === path ||
+            url.startsWith(`${path}/`) ||
+            url.startsWith(`${path}?`)
+        );
+    };
+
+    const sidebar = (
+        <div className="flex h-full flex-col">
+            <div className="flex h-16 items-center gap-3 border-b border-white/10 px-5">
+                <div className="flex size-9 items-center justify-center rounded-lg bg-white/10 text-sm font-bold text-white">
+                    {org.short_name.slice(0, 3)}
+                </div>
+                <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-white">
+                        {org.short_name}
+                    </p>
+                    <p className="truncate text-xs text-brand-200">
+                        Member Management
+                    </p>
+                </div>
+            </div>
+            <nav className="flex-1 overflow-y-auto px-3 py-4">
+                {groups.map((group) => {
+                    const items = group.items.filter(
+                        (item) => !item.permission || can(item.permission),
+                    );
+
+                    if (items.length === 0) {
+                        return null;
+                    }
+
+                    return (
+                        <div key={group.label} className="mb-5">
+                            <p className="mb-1 px-3 text-[11px] font-semibold tracking-wider text-brand-300/80 uppercase">
+                                {group.label}
+                            </p>
+                            {items.map((item) => (
+                                <Link
+                                    key={item.href}
+                                    href={item.href}
+                                    onClick={() => setMobileOpen(false)}
+                                    className={cn(
+                                        'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                                        isActive(item.href)
+                                            ? 'bg-white/12 text-white'
+                                            : 'text-brand-100/80 hover:bg-white/6 hover:text-white',
+                                    )}
+                                >
+                                    <item.icon className="size-[18px]" />
+                                    {item.label}
+                                </Link>
+                            ))}
+                        </div>
+                    );
+                })}
+                {auth.member_id && (
+                    <Link
+                        href={portalDashboard.url()}
+                        className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-brand-100/80 hover:bg-white/6 hover:text-white"
+                    >
+                        <UserIcon className="size-[18px]" />
+                        My member portal
+                    </Link>
+                )}
+            </nav>
+            <div className="border-t border-white/10 p-3">
+                <Link
+                    href={profileEdit.url()}
+                    className="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-white/6"
+                >
+                    <div className="flex size-8 items-center justify-center rounded-full bg-brand-600 text-xs font-semibold text-white">
+                        {auth.user?.name.charAt(0)}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium text-white">
+                            {auth.user?.name}
+                        </p>
+                        <p className="truncate text-xs text-brand-200">
+                            {auth.roles.join(', ')}
+                        </p>
+                    </div>
+                </Link>
+                <Link
+                    href={logout.url()}
+                    method="post"
+                    as="button"
+                    className="mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-brand-100/80 hover:bg-white/6 hover:text-white"
+                >
+                    <LogoutIcon className="size-[18px]" />
+                    Sign out
+                </Link>
+            </div>
+        </div>
+    );
+
+    return (
+        <div className="min-h-screen">
+            <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 bg-brand-950 lg:block">
+                {sidebar}
+            </aside>
+
+            {mobileOpen && (
+                <div className="fixed inset-0 z-40 lg:hidden">
+                    <div
+                        className="absolute inset-0 bg-black/50"
+                        onClick={() => setMobileOpen(false)}
+                    />
+                    <aside className="absolute inset-y-0 left-0 w-72 bg-brand-950 shadow-xl">
+                        {sidebar}
+                    </aside>
+                </div>
+            )}
+
+            <div className="lg:pl-64">
+                <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-line bg-surface/90 px-4 backdrop-blur lg:hidden">
+                    <button
+                        type="button"
+                        className="rounded-md p-1.5 text-fg-muted hover:bg-surface-muted"
+                        onClick={() => setMobileOpen(true)}
+                        aria-label="Open navigation"
+                    >
+                        <MenuIcon className="size-5" />
+                    </button>
+                    <span className="text-sm font-semibold">{org.name}</span>
+                </header>
+                <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+                    {children}
+                </main>
+            </div>
+            <Toaster />
+        </div>
+    );
+}

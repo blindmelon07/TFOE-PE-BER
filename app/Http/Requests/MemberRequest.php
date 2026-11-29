@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Http\Requests;
+
+use App\Enums\CivilStatus;
+use App\Enums\Gender;
+use App\Enums\MemberStatus;
+use App\Models\Member;
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class MemberRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return $this->user()?->can('members.manage') ?? false;
+    }
+
+    /**
+     * @return array<string, ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        /** @var Member|null $member */
+        $member = $this->route('member');
+
+        return [
+            'member_no' => ['nullable', 'string', 'max:30', Rule::unique('members', 'member_no')->ignore($member)],
+            'chapter_id' => ['required', 'integer', Rule::exists('chapters', 'id')],
+            'sponsor_id' => ['nullable', 'integer', Rule::exists('members', 'id'), Rule::notIn(array_filter([$member?->id]))],
+            'first_name' => ['required', 'string', 'max:100'],
+            'middle_name' => ['nullable', 'string', 'max:100'],
+            'last_name' => ['required', 'string', 'max:100'],
+            'suffix' => ['nullable', 'string', 'max:20'],
+            'alias' => ['nullable', 'string', 'max:100'],
+            'batch_name' => ['nullable', 'string', 'max:100'],
+            'birthdate' => ['nullable', 'date', 'before:today'],
+            'gender' => ['nullable', Rule::enum(Gender::class)],
+            'civil_status' => ['nullable', Rule::enum(CivilStatus::class)],
+            'address' => ['nullable', 'string', 'max:255'],
+            'mobile' => ['nullable', 'string', 'max:30'],
+            'email' => ['nullable', 'email', 'max:255'],
+            'initiated_at' => ['nullable', 'date'],
+            'status' => ['required', Rule::enum(MemberStatus::class)],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ];
+    }
+}

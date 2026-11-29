@@ -1,0 +1,191 @@
+<?php
+
+namespace App\Models;
+
+use App\Concerns\Auditable;
+use App\Enums\BillingStatus;
+use App\Enums\CivilStatus;
+use App\Enums\Gender;
+use App\Enums\MemberStatus;
+use Database\Factories\MemberFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+
+/**
+ * @property int $id
+ * @property string $member_no
+ * @property int|null $user_id
+ * @property int $chapter_id
+ * @property int|null $sponsor_id
+ * @property string $first_name
+ * @property string|null $middle_name
+ * @property string $last_name
+ * @property string|null $suffix
+ * @property string|null $alias
+ * @property string|null $batch_name
+ * @property Carbon|null $birthdate
+ * @property Gender|null $gender
+ * @property CivilStatus|null $civil_status
+ * @property string|null $address
+ * @property string|null $mobile
+ * @property string|null $email
+ * @property string|null $photo_path
+ * @property Carbon|null $initiated_at
+ * @property MemberStatus $status
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property Carbon|null $deleted_at
+ * @property-read string $full_name
+ * @property-read string|null $photo_url
+ * @property-read Chapter $chapter
+ * @property-read User|null $user
+ * @property-read Member|null $sponsor
+ */
+#[Fillable([
+    'member_no', 'user_id', 'chapter_id', 'sponsor_id', 'first_name', 'middle_name', 'last_name', 'suffix',
+    'alias', 'batch_name', 'birthdate', 'gender', 'civil_status', 'address', 'mobile', 'email', 'photo_path',
+    'initiated_at', 'status',
+])]
+class Member extends Model
+{
+    /** @use HasFactory<MemberFactory> */
+    use Auditable, HasFactory, SoftDeletes;
+
+    /**
+     * @var list<string>
+     */
+    protected $appends = ['full_name', 'photo_url'];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'birthdate' => 'date',
+            'initiated_at' => 'date',
+            'gender' => Gender::class,
+            'civil_status' => CivilStatus::class,
+            'status' => MemberStatus::class,
+        ];
+    }
+
+    /**
+     * @return Attribute<string, never>
+     */
+    protected function fullName(): Attribute
+    {
+        return Attribute::get(fn (): string => trim(implode(' ', array_filter([
+            $this->first_name,
+            $this->middle_name ? mb_substr($this->middle_name, 0, 1).'.' : null,
+            $this->last_name,
+            $this->suffix,
+        ]))));
+    }
+
+    /**
+     * @return Attribute<string|null, never>
+     */
+    protected function photoUrl(): Attribute
+    {
+        return Attribute::get(fn (): ?string => $this->photo_path ? Storage::disk('public')->url($this->photo_path) : null);
+    }
+
+    /**
+     * @return BelongsTo<Chapter, $this>
+     */
+    public function chapter(): BelongsTo
+    {
+        return $this->belongsTo(Chapter::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return BelongsTo<Member, $this>
+     */
+    public function sponsor(): BelongsTo
+    {
+        return $this->belongsTo(Member::class, 'sponsor_id');
+    }
+
+    /**
+     * @return HasMany<OfficerTerm, $this>
+     */
+    public function officerTerms(): HasMany
+    {
+        return $this->hasMany(OfficerTerm::class);
+    }
+
+    /**
+     * @return HasMany<Billing, $this>
+     */
+    public function billings(): HasMany
+    {
+        return $this->hasMany(Billing::class);
+    }
+
+    /**
+     * @return HasMany<Payment, $this>
+     */
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    /**
+     * @return HasMany<GeneratedDocument, $this>
+     */
+    public function documents(): HasMany
+    {
+        return $this->hasMany(GeneratedDocument::class);
+    }
+
+    /**
+     * Total unpaid balance in centavos.
+     */
+    public function outstandingBalance(): int
+    {
+        return (int) $this->billings()
+            ->whereIn('status', BillingStatus::outstanding())
+            ->sum(DB::raw('amount - amount_paid'));
+    }
+
+    public function isInGoodStanding(): bool
+    {
+        return $this->status === MemberStatus::Active && $this->outstandingBalance() === 0;
+    }
+
+    /**
+     * @param  Builder<Member>  $query
+     */
+    public function scopeSearch(Builder $query, ?string $term): void
+    {
+        if ($term === null || $term === '') {
+            return;
+        }
+
+        $query->where(function (Builder $query) use ($term): void {
+            $query->where('member_no', 'like', "%{$term}%")
+                ->orWhere('first_name', 'like', "%{$term}%")
+                ->orWhere('last_name', 'like', "%{$term}%")
+                ->orWhere('alias', 'like', "%{$term}%")
+                ->orWhere('email', 'like', "%{$term}%");
+        });
+    }
+}

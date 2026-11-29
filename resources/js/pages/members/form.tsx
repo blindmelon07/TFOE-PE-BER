@@ -1,0 +1,338 @@
+import { Form, Head, Link } from '@inertiajs/react';
+import { useState } from 'react';
+import { MemberPicker } from '@/components/member-picker';
+import { Button } from '@/components/ui/button';
+import { Card, CardBody, CardHeader, PageHeader } from '@/components/ui/card';
+import { Field, Input, Select, Textarea } from '@/components/ui/form';
+import { index, show, store, update } from '@/routes/members';
+import type { Chapter, Member, Option } from '@/types';
+
+type Props = {
+    member?: Member;
+    chapters: Chapter[];
+    statuses: Option[];
+    genders: Option[];
+    civilStatuses: Option[];
+};
+
+export default function MemberForm({
+    member,
+    chapters,
+    statuses,
+    genders,
+    civilStatuses,
+}: Props) {
+    const [sponsorId, setSponsorId] = useState<number | null>(
+        member?.sponsor_id ?? null,
+    );
+    const action = member ? update.form(member.id) : store.form();
+
+    return (
+        <>
+            <Head title={member ? `Edit ${member.full_name}` : 'New member'} />
+            <PageHeader
+                title={member ? `Edit ${member.full_name}` : 'New member'}
+                description={
+                    member
+                        ? `Member No. ${member.member_no}`
+                        : 'A member number is assigned automatically if left blank.'
+                }
+            />
+
+            <Form {...action} className="flex flex-col gap-6">
+                {({ errors, processing, progress }) => (
+                    <>
+                        <Card>
+                            <CardHeader title="Personal information" />
+                            <CardBody className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                                <Field
+                                    label="First name"
+                                    htmlFor="first_name"
+                                    error={errors.first_name}
+                                    required
+                                >
+                                    <Input
+                                        id="first_name"
+                                        name="first_name"
+                                        defaultValue={member?.first_name}
+                                        required
+                                    />
+                                </Field>
+                                <Field
+                                    label="Middle name"
+                                    htmlFor="middle_name"
+                                    error={errors.middle_name}
+                                >
+                                    <Input
+                                        id="middle_name"
+                                        name="middle_name"
+                                        defaultValue={member?.middle_name ?? ''}
+                                    />
+                                </Field>
+                                <Field
+                                    label="Last name"
+                                    htmlFor="last_name"
+                                    error={errors.last_name}
+                                    required
+                                >
+                                    <Input
+                                        id="last_name"
+                                        name="last_name"
+                                        defaultValue={member?.last_name}
+                                        required
+                                    />
+                                </Field>
+                                <Field
+                                    label="Suffix"
+                                    htmlFor="suffix"
+                                    error={errors.suffix}
+                                >
+                                    <Input
+                                        id="suffix"
+                                        name="suffix"
+                                        defaultValue={member?.suffix ?? ''}
+                                        placeholder="Jr., III"
+                                    />
+                                </Field>
+                                <Field
+                                    label="Birthdate"
+                                    htmlFor="birthdate"
+                                    error={errors.birthdate}
+                                >
+                                    <Input
+                                        id="birthdate"
+                                        name="birthdate"
+                                        type="date"
+                                        defaultValue={
+                                            member?.birthdate?.slice(0, 10) ??
+                                            ''
+                                        }
+                                    />
+                                </Field>
+                                <Field
+                                    label="Gender"
+                                    htmlFor="gender"
+                                    error={errors.gender}
+                                >
+                                    <Select
+                                        id="gender"
+                                        name="gender"
+                                        options={genders}
+                                        placeholder="—"
+                                        defaultValue={member?.gender ?? ''}
+                                    />
+                                </Field>
+                                <Field
+                                    label="Civil status"
+                                    htmlFor="civil_status"
+                                    error={errors.civil_status}
+                                >
+                                    <Select
+                                        id="civil_status"
+                                        name="civil_status"
+                                        options={civilStatuses}
+                                        placeholder="—"
+                                        defaultValue={
+                                            member?.civil_status ?? ''
+                                        }
+                                    />
+                                </Field>
+                                <Field
+                                    label="Photo"
+                                    htmlFor="photo"
+                                    error={errors.photo}
+                                    hint="JPG/PNG, max 2 MB"
+                                >
+                                    <Input
+                                        id="photo"
+                                        name="photo"
+                                        type="file"
+                                        accept="image/*"
+                                        className="py-1.5 file:mr-3 file:rounded-md file:border-0 file:bg-surface-muted file:px-2 file:py-1 file:text-xs"
+                                    />
+                                </Field>
+                            </CardBody>
+                        </Card>
+
+                        <Card>
+                            <CardHeader title="Contact" />
+                            <CardBody className="grid gap-5 sm:grid-cols-2">
+                                <Field
+                                    label="Email"
+                                    htmlFor="email"
+                                    error={errors.email}
+                                    hint="Used for the member portal and receipts."
+                                >
+                                    <Input
+                                        id="email"
+                                        name="email"
+                                        type="email"
+                                        defaultValue={member?.email ?? ''}
+                                    />
+                                </Field>
+                                <Field
+                                    label="Mobile"
+                                    htmlFor="mobile"
+                                    error={errors.mobile}
+                                >
+                                    <Input
+                                        id="mobile"
+                                        name="mobile"
+                                        defaultValue={member?.mobile ?? ''}
+                                        placeholder="09XXXXXXXXX"
+                                    />
+                                </Field>
+                                <Field
+                                    label="Address"
+                                    htmlFor="address"
+                                    error={errors.address}
+                                    className="sm:col-span-2"
+                                >
+                                    <Textarea
+                                        id="address"
+                                        name="address"
+                                        rows={2}
+                                        defaultValue={member?.address ?? ''}
+                                    />
+                                </Field>
+                            </CardBody>
+                        </Card>
+
+                        <Card>
+                            <CardHeader title="Membership" />
+                            <CardBody className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                                <Field
+                                    label="Member No."
+                                    htmlFor="member_no"
+                                    error={errors.member_no}
+                                    hint={
+                                        member
+                                            ? undefined
+                                            : 'Leave blank to auto-assign'
+                                    }
+                                >
+                                    <Input
+                                        id="member_no"
+                                        name="member_no"
+                                        defaultValue={member?.member_no ?? ''}
+                                    />
+                                </Field>
+                                <Field
+                                    label="Chapter"
+                                    htmlFor="chapter_id"
+                                    error={errors.chapter_id}
+                                    required
+                                >
+                                    <Select
+                                        id="chapter_id"
+                                        name="chapter_id"
+                                        required
+                                        placeholder="Select chapter"
+                                        options={chapters.map((chapter) => ({
+                                            value: chapter.id,
+                                            label: chapter.name,
+                                        }))}
+                                        defaultValue={member?.chapter_id ?? ''}
+                                    />
+                                </Field>
+                                <Field
+                                    label="Status"
+                                    htmlFor="status"
+                                    error={errors.status}
+                                    required
+                                >
+                                    <Select
+                                        id="status"
+                                        name="status"
+                                        options={statuses}
+                                        defaultValue={
+                                            member?.status ?? 'active'
+                                        }
+                                    />
+                                </Field>
+                                <Field
+                                    label="Alias / Fraternal name"
+                                    htmlFor="alias"
+                                    error={errors.alias}
+                                >
+                                    <Input
+                                        id="alias"
+                                        name="alias"
+                                        defaultValue={member?.alias ?? ''}
+                                    />
+                                </Field>
+                                <Field
+                                    label="Batch"
+                                    htmlFor="batch_name"
+                                    error={errors.batch_name}
+                                >
+                                    <Input
+                                        id="batch_name"
+                                        name="batch_name"
+                                        defaultValue={member?.batch_name ?? ''}
+                                        placeholder="Batch 2024"
+                                    />
+                                </Field>
+                                <Field
+                                    label="Date initiated"
+                                    htmlFor="initiated_at"
+                                    error={errors.initiated_at}
+                                >
+                                    <Input
+                                        id="initiated_at"
+                                        name="initiated_at"
+                                        type="date"
+                                        defaultValue={
+                                            member?.initiated_at?.slice(
+                                                0,
+                                                10,
+                                            ) ?? ''
+                                        }
+                                    />
+                                </Field>
+                                <Field
+                                    label="Sponsor / Big brother"
+                                    htmlFor="sponsor"
+                                    error={errors.sponsor_id}
+                                    className="sm:col-span-2"
+                                >
+                                    <MemberPicker
+                                        id="sponsor"
+                                        value={sponsorId}
+                                        onChange={(selected) =>
+                                            setSponsorId(selected?.id ?? null)
+                                        }
+                                    />
+                                    <input
+                                        type="hidden"
+                                        name="sponsor_id"
+                                        value={sponsorId ?? ''}
+                                    />
+                                </Field>
+                            </CardBody>
+                        </Card>
+
+                        <div className="flex items-center justify-end gap-3">
+                            {progress && (
+                                <span className="text-xs text-fg-subtle">
+                                    Uploading {progress.percentage}%
+                                </span>
+                            )}
+                            <Link
+                                href={
+                                    member ? show.url(member.id) : index.url()
+                                }
+                                className="text-sm text-fg-muted hover:text-fg"
+                            >
+                                Cancel
+                            </Link>
+                            <Button type="submit" loading={processing}>
+                                {member ? 'Save changes' : 'Create member'}
+                            </Button>
+                        </div>
+                    </>
+                )}
+            </Form>
+        </>
+    );
+}

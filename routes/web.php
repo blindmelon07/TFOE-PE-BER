@@ -1,0 +1,174 @@
+<?php
+
+use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\BillingController;
+use App\Http\Controllers\Admin\ChapterController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DocumentController;
+use App\Http\Controllers\Admin\FeeTypeController;
+use App\Http\Controllers\Admin\MemberAccountController;
+use App\Http\Controllers\Admin\MemberController;
+use App\Http\Controllers\Admin\MemberSearchController;
+use App\Http\Controllers\Admin\OfficerTermController;
+use App\Http\Controllers\Admin\PaymentController;
+use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\NewPasswordController;
+use App\Http\Controllers\Auth\PasswordResetLinkController;
+use App\Http\Controllers\DocumentDownloadController;
+use App\Http\Controllers\Portal;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\VerifyDocumentController;
+use App\Http\Controllers\Webhooks\PayMongoWebhookController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', fn () => auth()->check()
+    ? redirect(auth()->user()->homeRoute())
+    : redirect()->route('login'))->name('home');
+
+/*
+|--------------------------------------------------------------------------
+| Public
+|--------------------------------------------------------------------------
+*/
+
+Route::get('verify/{code}', VerifyDocumentController::class)->name('documents.verify');
+
+Route::post('webhooks/paymongo', PayMongoWebhookController::class)
+    ->middleware(['paymongo.signature', 'throttle:120,1'])
+    ->name('webhooks.paymongo');
+
+/*
+|--------------------------------------------------------------------------
+| Authentication
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware('guest')->group(function () {
+    Route::get('login', [LoginController::class, 'create'])->name('login');
+    Route::post('login', [LoginController::class, 'store'])->middleware('throttle:20,1')->name('login.store');
+    Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])->name('password.request');
+    Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])->middleware('throttle:6,1')->name('password.email');
+    Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])->name('password.reset');
+    Route::post('reset-password', [NewPasswordController::class, 'store'])->middleware('throttle:6,1')->name('password.store');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
+
+    Route::get('account', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('account', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('account/password', [ProfileController::class, 'password'])->middleware('throttle:6,1')->name('profile.password');
+
+    Route::get('documents/{document}/download', DocumentDownloadController::class)->name('documents.download');
+
+    /*
+    |--------------------------------------------------------------------------
+    | Officer back office
+    |--------------------------------------------------------------------------
+    */
+
+    Route::middleware('staff')->group(function () {
+        Route::get('dashboard', DashboardController::class)->middleware('permission:dashboard.view')->name('dashboard');
+
+        Route::get('members/search', MemberSearchController::class)->middleware('permission:members.view|payments.record|documents.issue|reports.view')->name('members.search');
+
+        Route::middleware('permission:members.view')->group(function () {
+            Route::get('members', [MemberController::class, 'index'])->name('members.index');
+            Route::get('members/create', [MemberController::class, 'create'])->middleware('permission:members.manage')->name('members.create');
+            Route::get('members/{member}', [MemberController::class, 'show'])->name('members.show');
+            Route::get('members/{member}/edit', [MemberController::class, 'edit'])->middleware('permission:members.manage')->name('members.edit');
+        });
+
+        Route::middleware('permission:members.manage')->group(function () {
+            Route::post('members', [MemberController::class, 'store'])->name('members.store');
+            Route::put('members/{member}', [MemberController::class, 'update'])->name('members.update');
+            Route::delete('members/{member}', [MemberController::class, 'destroy'])->name('members.destroy');
+            Route::post('members/{member}/account', [MemberAccountController::class, 'store'])->name('members.account.store');
+        });
+
+        Route::middleware('permission:officers.manage')->group(function () {
+            Route::post('members/{member}/officer-terms', [OfficerTermController::class, 'store'])->name('officer-terms.store');
+            Route::put('officer-terms/{officerTerm}', [OfficerTermController::class, 'update'])->name('officer-terms.update');
+            Route::delete('officer-terms/{officerTerm}', [OfficerTermController::class, 'destroy'])->name('officer-terms.destroy');
+        });
+
+        Route::resource('chapters', ChapterController::class)
+            ->only(['index', 'store', 'update', 'destroy'])
+            ->middleware('permission:chapters.manage');
+
+        Route::resource('fee-types', FeeTypeController::class)
+            ->only(['index', 'store', 'update', 'destroy'])
+            ->middleware('permission:fee-types.manage');
+
+        Route::get('billings', [BillingController::class, 'index'])->middleware('permission:billings.view')->name('billings.index');
+
+        Route::middleware('permission:billings.manage')->group(function () {
+            Route::post('billings', [BillingController::class, 'store'])->name('billings.store');
+            Route::post('billings/generate', [BillingController::class, 'generate'])->name('billings.generate');
+            Route::post('billings/{billing}/waive', [BillingController::class, 'waive'])->name('billings.waive');
+            Route::post('billings/{billing}/cancel', [BillingController::class, 'cancel'])->name('billings.cancel');
+        });
+
+        Route::middleware('permission:payments.record')->group(function () {
+            Route::get('payments/record', [PaymentController::class, 'create'])->name('payments.create');
+            Route::post('payments', [PaymentController::class, 'store'])->name('payments.store');
+            Route::get('members/{member}/outstanding-billings', [PaymentController::class, 'outstanding'])->name('payments.outstanding');
+        });
+
+        Route::middleware('permission:payments.view')->group(function () {
+            Route::get('payments', [PaymentController::class, 'index'])->name('payments.index');
+            Route::get('payments/{payment}', [PaymentController::class, 'show'])->name('payments.show');
+            Route::post('payments/{payment}/sync', [PaymentController::class, 'sync'])->name('payments.sync');
+        });
+
+        Route::post('payments/{payment}/void', [PaymentController::class, 'void'])->middleware('permission:payments.void')->name('payments.void');
+
+        Route::get('documents', [DocumentController::class, 'index'])->middleware('permission:documents.view')->name('documents.index');
+        Route::post('documents', [DocumentController::class, 'store'])->middleware('permission:documents.issue')->name('documents.store');
+        Route::post('documents/{document}/revoke', [DocumentController::class, 'revoke'])->middleware('permission:documents.revoke')->name('documents.revoke');
+
+        Route::middleware('permission:reports.view|audit.view')->group(function () {
+            Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
+            Route::get('reports/{report}', [ReportController::class, 'show'])->name('reports.show');
+            Route::get('reports/{report}/export/{format}', [ReportController::class, 'export'])
+                ->whereIn('format', ['pdf', 'xlsx', 'csv'])
+                ->middleware('throttle:30,1')
+                ->name('reports.export');
+        });
+
+        Route::get('audit-logs', [AuditLogController::class, 'index'])->middleware('permission:audit.view')->name('audit-logs.index');
+
+        Route::middleware('permission:settings.manage')->group(function () {
+            Route::get('settings/organization', [SettingsController::class, 'edit'])->name('settings.edit');
+            Route::post('settings/organization', [SettingsController::class, 'update'])->name('settings.update');
+        });
+
+        Route::middleware('permission:users.manage')->group(function () {
+            Route::get('settings/users', [UserController::class, 'index'])->name('users.index');
+            Route::post('settings/users', [UserController::class, 'store'])->name('users.store');
+            Route::put('settings/users/{user}', [UserController::class, 'update'])->name('users.update');
+            Route::post('settings/users/{user}/reset-link', [UserController::class, 'sendResetLink'])->middleware('throttle:6,1')->name('users.reset-link');
+        });
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Member portal
+    |--------------------------------------------------------------------------
+    */
+
+    Route::middleware('member')->prefix('portal')->name('portal.')->group(function () {
+        Route::get('/', Portal\DashboardController::class)->name('dashboard');
+        Route::get('billings', [Portal\BillingController::class, 'index'])->name('billings.index');
+        Route::post('checkout', [Portal\BillingController::class, 'checkout'])->middleware('throttle:10,1')->name('checkout');
+        Route::get('payments', [Portal\PaymentController::class, 'index'])->name('payments.index');
+        Route::get('payments/{payment}', [Portal\PaymentController::class, 'status'])->name('payments.status');
+        Route::get('documents', [Portal\DocumentController::class, 'index'])->name('documents.index');
+        Route::get('profile', [Portal\ProfileController::class, 'show'])->name('profile.show');
+        Route::put('profile', [Portal\ProfileController::class, 'update'])->name('profile.update');
+        Route::get('statement', [Portal\ProfileController::class, 'statement'])->name('statement');
+    });
+});
