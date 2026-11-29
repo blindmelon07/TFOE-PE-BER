@@ -27,7 +27,7 @@ class MemberMasterlistReport extends Report
             ['key' => 'chapter', 'label' => 'Club'],
             ['key' => 'batch', 'label' => 'Batch'],
             ['key' => 'status', 'label' => 'Status'],
-            ['key' => 'initiated_at', 'label' => 'Initiated', 'format' => 'date'],
+            ['key' => 'initiated_at', 'label' => 'Inducted', 'format' => 'date'],
             ['key' => 'mobile', 'label' => 'Mobile'],
             ['key' => 'email', 'label' => 'Email'],
         ];
@@ -40,8 +40,8 @@ class MemberMasterlistReport extends Report
             ...$this->orgFilterFields(),
             ['name' => 'status', 'label' => 'Status', 'type' => 'select', 'options' => MemberStatus::options()],
             ['name' => 'batch', 'label' => 'Batch', 'type' => 'text'],
-            ['name' => 'initiated_from', 'label' => 'Initiated from', 'type' => 'date'],
-            ['name' => 'initiated_to', 'label' => 'Initiated to', 'type' => 'date'],
+            ['name' => 'initiated_from', 'label' => 'Inducted from', 'type' => 'date'],
+            ['name' => 'initiated_to', 'label' => 'Inducted to', 'type' => 'date'],
         ];
     }
 

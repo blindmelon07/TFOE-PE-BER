@@ -38,7 +38,7 @@
     <div class="body">
         bearing Member No. <strong>{{ $member->member_no }}</strong>
         @if ($member->batch_name) of <strong>{{ $member->batch_name }}</strong>@endif,
-        is a duly initiated member of {{ $settings['org_name'] }}
+        is a duly inducted member of {{ $settings['org_name'] }}
         @if ($member->initiated_at) since <strong>{{ $member->initiated_at->format('F d, Y') }}</strong>@endif,
         and is entitled to all the rights and privileges of membership.
         <br>Given this {{ $issuedAt->format('jS') }} day of {{ $issuedAt->format('F Y') }}.
