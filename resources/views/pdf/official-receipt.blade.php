@@ -28,7 +28,9 @@
         .sign { margin-top: 36px; width: 100%; }
         .sign td { text-align: center; width: 50%; }
         .line { border-top: 1px solid #111827; width: 170px; margin: 0 auto; padding-top: 3px; font-weight: bold; }
-        .foot { margin-top: 22px; font-size: 8px; color: #6b7280; text-align: center; }
+        .foot { width: 100%; margin-top: 22px; font-size: 8px; color: #6b7280; }
+        .foot td { vertical-align: middle; }
+        .foot img { width: 64px; height: 64px; }
     </style>
 </head>
 <body>
@@ -106,8 +108,14 @@
     </tr>
 </table>
 
-<div class="foot">
-    {{ $documentNo }} &middot; This receipt was generated electronically. Verify at {{ $verificationUrl }}
-</div>
+<table class="foot">
+    <tr>
+        <td style="width: 70px;"><img src="{{ $qrCode }}" alt=""></td>
+        <td>
+            {{ $documentNo }} &middot; This receipt was generated electronically.<br>
+            Scan the code or visit {{ $verificationUrl }} to verify it.
+        </td>
+    </tr>
+</table>
 </body>
 </html>

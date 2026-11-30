@@ -18,7 +18,9 @@
         .sign { width: 100%; margin-top: 46px; }
         .sign td { width: 50%; text-align: center; font-size: 12px; vertical-align: bottom; }
         .line { border-top: 1px solid #111827; width: 220px; margin: 0 auto; padding-top: 4px; font-weight: bold; font-size: 13px; }
-        .meta { position: absolute; left: 40px; right: 40px; bottom: 8px; font-family: 'DejaVu Sans', sans-serif; font-size: 9px; color: #6b7280; text-align: center; }
+        .qr { position: absolute; right: 62px; bottom: 58px; width: 74px; text-align: center; font-family: 'DejaVu Sans', sans-serif; font-size: 7px; color: #6b7280; }
+        .qr img { width: 74px; height: 74px; display: block; }
+        .meta { position: absolute; left: 150px; right: 150px; bottom: 56px; font-family: 'DejaVu Sans', sans-serif; font-size: 9px; color: #6b7280; text-align: center; }
     </style>
 </head>
 <body>
@@ -51,9 +53,10 @@
         </tr>
     </table>
 
-    <div class="meta">
-        Document No. {{ $documentNo }} &middot; Verify at {{ $verificationUrl }} &middot; Code {{ $verificationCode }}
-    </div>
+</div>
+<div class="qr"><img src="{{ $qrCode }}" alt="">Scan to verify</div>
+<div class="meta">
+    Document No. {{ $documentNo }} &middot; Verify at {{ $verificationUrl }} &middot; Code {{ $verificationCode }}
 </div>
 </body>
 </html>

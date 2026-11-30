@@ -26,6 +26,7 @@ class DocumentGenerator
     public function __construct(
         private SequenceGenerator $sequences,
         private AuditLogger $audit,
+        private QrCode $qrCode,
     ) {}
 
     /**
@@ -51,6 +52,7 @@ class DocumentGenerator
             'validUntil' => $validUntil,
             'verificationCode' => $verificationCode,
             'verificationUrl' => route('documents.verify', $verificationCode),
+            'qrCode' => $this->qrCode->pngDataUri(route('documents.verify', $verificationCode)),
             'settings' => $settings,
             'logo' => $this->logoDataUri(),
             'photo' => $this->photoDataUri($member),
