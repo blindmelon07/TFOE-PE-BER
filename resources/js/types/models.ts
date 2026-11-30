@@ -264,6 +264,16 @@ export type SummaryItem = {
     format?: 'money' | 'number' | 'text';
 };
 
+export type DuplicateMatch = {
+    id: number;
+    member_no: string;
+    full_name: string;
+    chapter: string | null;
+    status: string;
+    archived: boolean;
+    reasons: string[];
+};
+
 export type MemberLookup = {
     id: number;
     member_no: string;

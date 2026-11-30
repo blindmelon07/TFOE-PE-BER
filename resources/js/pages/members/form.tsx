@@ -1,5 +1,8 @@
 import { Form, Head, Link } from '@inertiajs/react';
+import type { ChangeEvent } from 'react';
 import { useState } from 'react';
+import { DuplicateMemberWarning } from '@/components/duplicate-member-warning';
+import type { MemberIdentity } from '@/components/duplicate-member-warning';
 import { MemberPicker } from '@/components/member-picker';
 import { Button } from '@/components/ui/button';
 import { Card, CardBody, CardHeader, PageHeader } from '@/components/ui/card';
@@ -28,6 +31,19 @@ export default function MemberForm({
     const [status, setStatus] = useState<string>(member?.status ?? 'active');
     const statusChanged = member !== undefined && status !== member.status;
     const action = member ? update.form(member.id) : store.form();
+    const [identity, setIdentity] = useState<MemberIdentity>({
+        first_name: '',
+        last_name: '',
+        birthdate: '',
+        email: '',
+        mobile: '',
+    });
+    const watchIdentity = member
+        ? undefined
+        : (event: ChangeEvent<HTMLInputElement>) => {
+              const { name, value } = event.target;
+              setIdentity((previous) => ({ ...previous, [name]: value }));
+          };
 
     return (
         <>
@@ -56,6 +72,7 @@ export default function MemberForm({
                                     <Input
                                         id="first_name"
                                         name="first_name"
+                                        onChange={watchIdentity}
                                         defaultValue={member?.first_name}
                                         required
                                     />
@@ -80,6 +97,7 @@ export default function MemberForm({
                                     <Input
                                         id="last_name"
                                         name="last_name"
+                                        onChange={watchIdentity}
                                         defaultValue={member?.last_name}
                                         required
                                     />
@@ -104,6 +122,7 @@ export default function MemberForm({
                                     <Input
                                         id="birthdate"
                                         name="birthdate"
+                                        onChange={watchIdentity}
                                         type="date"
                                         defaultValue={
                                             member?.birthdate?.slice(0, 10) ??
@@ -168,6 +187,7 @@ export default function MemberForm({
                                     <Input
                                         id="email"
                                         name="email"
+                                        onChange={watchIdentity}
                                         type="email"
                                         defaultValue={member?.email ?? ''}
                                     />
@@ -180,6 +200,7 @@ export default function MemberForm({
                                     <Input
                                         id="mobile"
                                         name="mobile"
+                                        onChange={watchIdentity}
                                         defaultValue={member?.mobile ?? ''}
                                         placeholder="09XXXXXXXXX"
                                     />
@@ -357,6 +378,13 @@ export default function MemberForm({
                                 </Field>
                             </CardBody>
                         </Card>
+
+                        {!member && (
+                            <DuplicateMemberWarning
+                                identity={identity}
+                                error={errors.confirmed_not_duplicate}
+                            />
+                        )}
 
                         <div className="flex items-center justify-end gap-3">
                             {progress && (

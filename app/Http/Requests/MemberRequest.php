@@ -52,6 +52,7 @@ class MemberRequest extends FormRequest
             'status_effective_on' => ['nullable', 'date', 'before_or_equal:today'],
             'status_reason' => ['nullable', 'string', 'max:255'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'confirmed_not_duplicate' => ['nullable', 'boolean'],
         ];
     }
 
