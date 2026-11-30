@@ -1,18 +1,21 @@
 import { Head, Link } from '@inertiajs/react';
+import { AnnouncementItem } from '@/components/announcement-item';
 import { Avatar } from '@/components/avatar';
 import { Badge, StatusBadge } from '@/components/ui/badge';
 import { LinkButton } from '@/components/ui/button';
 import { Card, CardBody, CardHeader, EmptyState } from '@/components/ui/card';
 import { date, datetime, money } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { index as announcementsIndex } from '@/routes/portal/announcements';
 import { index as billingsIndex } from '@/routes/portal/billings';
 import { index as paymentsIndex } from '@/routes/portal/payments';
-import type { Billing, Member, Payment } from '@/types';
+import type { Announcement, Billing, Member, Payment } from '@/types';
 
 type Props = {
     member: Member;
     balance: number;
     goodStanding: boolean;
+    announcements: Announcement[];
     delinquentBalance: number;
     graceDays: number;
     dueBillings: Billing[];
@@ -23,6 +26,7 @@ export default function PortalDashboard({
     member,
     balance,
     goodStanding,
+    announcements,
     delinquentBalance,
     graceDays,
     dueBillings,
@@ -49,6 +53,31 @@ export default function PortalDashboard({
                     </p>
                 </div>
             </div>
+
+            {announcements.length > 0 && (
+                <Card className="mb-6">
+                    <CardHeader
+                        title="Announcements"
+                        actions={
+                            <Link
+                                href={announcementsIndex.url()}
+                                className="text-sm font-medium text-brand-700 hover:underline dark:text-brand-300"
+                            >
+                                All announcements
+                            </Link>
+                        }
+                    />
+                    <div className="divide-y divide-line">
+                        {announcements.map((announcement) => (
+                            <AnnouncementItem
+                                key={announcement.id}
+                                announcement={announcement}
+                                compact
+                            />
+                        ))}
+                    </div>
+                </Card>
+            )}
 
             <div className="grid gap-6 lg:grid-cols-3">
                 <Card

@@ -59,9 +59,9 @@ class MeetingController extends Controller
             'levels' => JurisdictionLevel::options(),
             'chapters' => Chapter::query()->orderBy('name')->get(['id', 'name']),
             'districts' => District::query()->orderBy('name')->get(['id', 'name']),
-            'host' => $this->defaultHost($user),
+            'host' => $user->can('meetings.manage') ? $user->defaultHost() : null,
             'choosesHost' => $user->isAdmin(),
-            'canCreate' => $user->isAdmin() || $this->defaultHost($user) !== null,
+            'canCreate' => $user->isAdmin() || ($user->can('meetings.manage') && $user->defaultHost() !== null),
         ]);
     }
 
@@ -97,7 +97,7 @@ class MeetingController extends Controller
             ->with(['chapter' => fn ($query) => $query->withoutGlobalScope(Chapter::JURISDICTION_SCOPE)->select('id', 'name')])
             ->where(fn ($query) => $query
                 ->whereIn('id', $attendances->keys())
-                ->when($meeting->isClubMeeting(), fn ($query) => $query->orWhere(fn ($query) => $query
+                ->when($meeting->isClubLevel(), fn ($query) => $query->orWhere(fn ($query) => $query
                     ->where('chapter_id', $meeting->chapter_id)
                     ->where('status', MemberStatus::Active)
                     ->whereNull('deleted_at'))))
@@ -143,26 +143,5 @@ class MeetingController extends Controller
         $this->toast('Meeting deleted.');
 
         return to_route('meetings.index');
-    }
-
-    /**
-     * Where the signed-in user's new meetings are hosted, or null when an admin chooses (or the user cannot create).
-     *
-     * @return array{level: string, label: string}|null
-     */
-    private function defaultHost(User $user): ?array
-    {
-        if ($user->isAdmin() || ! $user->can('meetings.manage') || $user->level === null) {
-            return null;
-        }
-
-        return [
-            'level' => $user->level->value,
-            'label' => match ($user->level) {
-                JurisdictionLevel::Club => $user->chapter->name ?? 'Your club',
-                JurisdictionLevel::District => $user->district->name ?? 'Your district',
-                JurisdictionLevel::Region => 'Region',
-            },
-        ];
     }
 }

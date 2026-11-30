@@ -1,4 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
+import { AnnouncementItem } from '@/components/announcement-item';
 import { CollectionsChart } from '@/components/collections-chart';
 import { PlusIcon } from '@/components/icons';
 import { LinkButton } from '@/components/ui/button';
@@ -13,6 +14,7 @@ import {
 } from '@/components/ui/card';
 import { useCan } from '@/hooks/use-can';
 import { datetime, money, number, titleCase } from '@/lib/format';
+import { index as announcementsIndex } from '@/routes/announcements';
 import { index as auditLogs } from '@/routes/audit-logs';
 import { create as createMember } from '@/routes/members';
 import {
@@ -20,7 +22,7 @@ import {
     index as payments,
     show as showPayment,
 } from '@/routes/payments';
-import type { AuditEntry, Payment } from '@/types';
+import type { Announcement, AuditEntry, Payment } from '@/types';
 
 type Props = {
     stats: {
@@ -34,6 +36,7 @@ type Props = {
     monthlyCollections?: { month: string; label: string; total: number }[];
     recentPayments: Payment[];
     recentActivity: AuditEntry[];
+    announcements: Announcement[];
 };
 
 export default function Dashboard({
@@ -41,6 +44,7 @@ export default function Dashboard({
     monthlyCollections,
     recentPayments,
     recentActivity,
+    announcements,
 }: Props) {
     const can = useCan();
 
@@ -68,6 +72,32 @@ export default function Dashboard({
                     </>
                 }
             />
+
+            {announcements.length > 0 && (
+                <Card className="mb-6">
+                    <CardHeader
+                        title="Announcements"
+                        description="Live notices from your clubs, district, and region"
+                        actions={
+                            <Link
+                                href={announcementsIndex.url()}
+                                className="text-sm font-medium text-brand-700 hover:underline dark:text-brand-300"
+                            >
+                                Manage
+                            </Link>
+                        }
+                    />
+                    <div className="divide-y divide-line">
+                        {announcements.map((announcement) => (
+                            <AnnouncementItem
+                                key={announcement.id}
+                                announcement={announcement}
+                                compact
+                            />
+                        ))}
+                    </div>
+                </Card>
+            )}
 
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <StatCard

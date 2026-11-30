@@ -28,15 +28,7 @@ class MeetingPolicy
      */
     public function host(User $user, ?JurisdictionLevel $level, ?int $chapterId, ?int $districtId): bool
     {
-        if ($level === null || ! $user->can('meetings.manage') || $user->level !== $level) {
-            return false;
-        }
-
-        return match ($level) {
-            JurisdictionLevel::Club => $chapterId !== null && $user->chapter_id === $chapterId,
-            JurisdictionLevel::District => $districtId !== null && $user->district_id === $districtId,
-            JurisdictionLevel::Region => true,
-        };
+        return $user->can('meetings.manage') && $user->hostsAt($level, $chapterId, $districtId);
     }
 
     public function manage(User $user, Meeting $meeting): bool

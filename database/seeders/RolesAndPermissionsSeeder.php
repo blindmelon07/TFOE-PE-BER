@@ -20,6 +20,7 @@ class RolesAndPermissionsSeeder extends Seeder
         'members.view',
         'members.manage',
         'meetings.manage',
+        'announcements.manage',
         'chapters.manage',
         'officers.manage',
         'fee-types.manage',
@@ -47,11 +48,11 @@ class RolesAndPermissionsSeeder extends Seeder
      */
     public const array ROLE_PERMISSIONS = [
         User::ROLE_PRESIDENT => [
-            'dashboard.view', 'members.view', 'billings.view', 'payments.view', 'remittances.view', 'documents.view',
-            'documents.issue', 'reports.view', 'reports.financial', 'audit.view',
+            'dashboard.view', 'members.view', 'announcements.manage', 'billings.view', 'payments.view', 'remittances.view',
+            'documents.view', 'documents.issue', 'reports.view', 'reports.financial', 'audit.view',
         ],
         User::ROLE_SECRETARY => [
-            'dashboard.view', 'members.view', 'members.manage', 'meetings.manage', 'chapters.manage', 'officers.manage', 'billings.view',
+            'dashboard.view', 'members.view', 'members.manage', 'meetings.manage', 'announcements.manage', 'chapters.manage', 'officers.manage', 'billings.view',
             'documents.view', 'documents.issue', 'documents.revoke', 'reports.view',
         ],
         User::ROLE_TREASURER => [

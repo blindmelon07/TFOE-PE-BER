@@ -1,18 +1,7 @@
-import { useState } from 'react';
+import { HostFields } from '@/components/host-fields';
+import type { HostChoice } from '@/components/host-fields';
 import { Field, Input, Select, Textarea } from '@/components/ui/form';
 import type { Meeting, Option } from '@/types';
-
-export const levelLabels: Record<Meeting['level'], string> = {
-    club: 'Club',
-    district: 'District',
-    region: 'Region',
-};
-
-type HostChoice = {
-    levels: Option[];
-    chapters: { id: number; name: string }[];
-    districts: { id: number; name: string }[];
-};
 
 type Props = {
     errors: Record<string, string | undefined>;
@@ -24,69 +13,9 @@ type Props = {
 
 /** Shared fields for creating and editing a meeting. */
 export function MeetingFields({ errors, types, meeting, hostChoice }: Props) {
-    const [level, setLevel] = useState('club');
-
     return (
         <div className="grid gap-4 sm:grid-cols-2">
-            {hostChoice && (
-                <>
-                    <Field
-                        label="Hosted by"
-                        htmlFor="level"
-                        error={errors.level}
-                        required
-                    >
-                        <Select
-                            id="level"
-                            name="level"
-                            options={hostChoice.levels}
-                            value={level}
-                            onChange={(event) => setLevel(event.target.value)}
-                        />
-                    </Field>
-                    {level === 'club' && (
-                        <Field
-                            label="Club"
-                            htmlFor="chapter_id"
-                            error={errors.chapter_id}
-                            required
-                        >
-                            <Select
-                                id="chapter_id"
-                                name="chapter_id"
-                                placeholder="Select club"
-                                required
-                                options={hostChoice.chapters.map((club) => ({
-                                    value: club.id,
-                                    label: club.name,
-                                }))}
-                            />
-                        </Field>
-                    )}
-                    {level === 'district' && (
-                        <Field
-                            label="District"
-                            htmlFor="district_id"
-                            error={errors.district_id}
-                            required
-                        >
-                            <Select
-                                id="district_id"
-                                name="district_id"
-                                placeholder="Select district"
-                                required
-                                options={hostChoice.districts.map(
-                                    (district) => ({
-                                        value: district.id,
-                                        label: district.name,
-                                    }),
-                                )}
-                            />
-                        </Field>
-                    )}
-                    {level === 'region' && <div />}
-                </>
-            )}
+            {hostChoice && <HostFields errors={errors} choice={hostChoice} />}
             <Field
                 label="Title"
                 htmlFor="title"

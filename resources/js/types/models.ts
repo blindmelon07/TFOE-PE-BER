@@ -176,6 +176,25 @@ export type AttendanceSummary = {
     events_attended: number;
 };
 
+export type Announcement = {
+    id: number;
+    level: 'club' | 'district' | 'region';
+    chapter_id: number | null;
+    district_id: number | null;
+    title: string;
+    body: string;
+    is_pinned: boolean;
+    publish_at: string;
+    expires_at: string | null;
+    send_email?: boolean;
+    emailed_at?: string | null;
+    email_count?: number | null;
+    created_at?: string;
+    chapter?: Pick<Chapter, 'id' | 'name'> | null;
+    district?: Pick<District, 'id' | 'name'> | null;
+    creator?: { id: number; name: string } | null;
+};
+
 export type MemberStanding = {
     in_good_standing: boolean;
     delinquent_balance: number;

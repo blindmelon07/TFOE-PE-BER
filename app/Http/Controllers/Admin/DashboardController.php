@@ -6,6 +6,7 @@ use App\Enums\BillingStatus;
 use App\Enums\MemberStatus;
 use App\Enums\PaymentStatus;
 use App\Http\Controllers\Controller;
+use App\Models\Announcement;
 use App\Models\AuditLog;
 use App\Models\Billing;
 use App\Models\Member;
@@ -43,6 +44,12 @@ class DashboardController extends Controller
                 ->orderByDesc('id')
                 ->limit(8)
                 ->get() : [],
+            'announcements' => Announcement::query()
+                ->with(['chapter:id,name', 'district:id,name'])
+                ->current()
+                ->forDisplay()
+                ->limit(5)
+                ->get(['id', 'level', 'chapter_id', 'district_id', 'title', 'body', 'is_pinned', 'publish_at']),
             'recentActivity' => ($request->user()?->can('audit.view') ?? false) ? AuditLog::query()
                 ->with('user:id,name')
                 ->latest()

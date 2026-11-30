@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\JurisdictionLevel;
 use App\Enums\MeetingType;
+use App\Http\Requests\Concerns\ResolvesHost;
 use App\Models\Meeting;
 use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -16,6 +16,8 @@ use Illuminate\Validation\Rule;
  */
 class MeetingRequest extends FormRequest
 {
+    use ResolvesHost;
+
     public function authorize(): bool
     {
         /** @var User|null $user */
@@ -42,8 +44,6 @@ class MeetingRequest extends FormRequest
      */
     public function rules(): array
     {
-        $choosesHost = $this->route('meeting') === null && $this->user()?->isAdmin();
-
         return [
             'type' => ['required', Rule::enum(MeetingType::class)],
             'title' => ['required', 'string', 'max:150'],
@@ -51,9 +51,7 @@ class MeetingRequest extends FormRequest
             'starts_at' => ['nullable', 'date_format:H:i'],
             'location' => ['nullable', 'string', 'max:150'],
             'notes' => ['nullable', 'string', 'max:5000'],
-            'level' => $choosesHost ? ['required', Rule::enum(JurisdictionLevel::class)] : ['prohibited'],
-            'chapter_id' => $choosesHost ? ['required_if:level,club', 'nullable', 'integer', Rule::exists('chapters', 'id')] : ['prohibited'],
-            'district_id' => $choosesHost ? ['required_if:level,district', 'nullable', 'integer', Rule::exists('districts', 'id')] : ['prohibited'],
+            ...$this->hostRules($this->route('meeting') === null),
         ];
     }
 
@@ -68,33 +66,5 @@ class MeetingRequest extends FormRequest
             'chapter_id' => 'club',
             'district_id' => 'district',
         ];
-    }
-
-    /**
-     * Where a new meeting is hosted: chosen by an admin, otherwise the secretary's own level.
-     *
-     * @return array{level: JurisdictionLevel|null, chapter_id: int|null, district_id: int|null}
-     */
-    public function host(): array
-    {
-        /** @var User $user */
-        $user = $this->user();
-
-        $level = $user->isAdmin() ? JurisdictionLevel::tryFrom((string) $this->input('level')) : $user->level;
-
-        return match ($level) {
-            JurisdictionLevel::Club => [
-                'level' => $level,
-                'chapter_id' => $user->isAdmin() ? ($this->integer('chapter_id') ?: null) : $user->chapter_id,
-                'district_id' => null,
-            ],
-            JurisdictionLevel::District => [
-                'level' => $level,
-                'chapter_id' => null,
-                'district_id' => $user->isAdmin() ? ($this->integer('district_id') ?: null) : $user->district_id,
-            ],
-            JurisdictionLevel::Region => ['level' => $level, 'chapter_id' => null, 'district_id' => null],
-            null => ['level' => null, 'chapter_id' => null, 'district_id' => null],
-        };
     }
 }

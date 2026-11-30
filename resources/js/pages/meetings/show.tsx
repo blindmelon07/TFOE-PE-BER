@@ -1,6 +1,7 @@
 import { Form, Head, Link, router, usePage } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
-import { levelLabels, MeetingFields } from '@/components/meeting-fields';
+import { levelLabels } from '@/components/host-fields';
+import { MeetingFields } from '@/components/meeting-fields';
 import { MemberPicker } from '@/components/member-picker';
 import { Badge, StatusBadge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';

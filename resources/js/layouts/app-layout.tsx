@@ -11,6 +11,7 @@ import {
     KeyIcon,
     LogoutIcon,
     MapIcon,
+    MegaphoneIcon,
     MenuIcon,
     ReceiptIcon,
     ShieldIcon,
@@ -25,6 +26,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { useCan } from '@/hooks/use-can';
 import { cn } from '@/lib/utils';
 import { dashboard, logout } from '@/routes';
+import { index as announcements } from '@/routes/announcements';
 import { index as auditLogs } from '@/routes/audit-logs';
 import { index as billings } from '@/routes/billings';
 import { index as chapters } from '@/routes/chapters';
@@ -71,6 +73,12 @@ const groups: NavGroup[] = [
                 href: members.url(),
                 icon: UsersIcon,
                 permission: 'members.view',
+            },
+            {
+                label: 'Announcements',
+                href: announcements.url(),
+                icon: MegaphoneIcon,
+                permission: 'dashboard.view',
             },
             {
                 label: 'Meetings',

@@ -7,6 +7,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
 import { dashboard, logout } from '@/routes';
 import { dashboard as portalDashboard, statement } from '@/routes/portal';
+import { index as portalAnnouncements } from '@/routes/portal/announcements';
 import { index as portalBillings } from '@/routes/portal/billings';
 import { index as portalDocuments } from '@/routes/portal/documents';
 import { index as portalPayments } from '@/routes/portal/payments';
@@ -15,6 +16,7 @@ import { edit as accountEdit } from '@/routes/profile';
 
 const items = [
     { label: 'Home', href: portalDashboard.url() },
+    { label: 'Announcements', href: portalAnnouncements.url() },
     { label: 'Dues & Payments', href: portalBillings.url() },
     { label: 'Payment History', href: portalPayments.url() },
     { label: 'Statement', href: statement.url() },

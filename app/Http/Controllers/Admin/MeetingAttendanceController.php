@@ -35,12 +35,12 @@ class MeetingAttendanceController extends Controller
         $memberIds = array_map(fn (array $mark): int => (int) $mark['member_id'], $marks);
         $alreadyMarked = $meeting->attendances()->pluck('member_id')->all();
 
-        $allowed = $meeting->eligibleMembers()->whereNull('deleted_at')->whereIn('id', $memberIds)->pluck('id')->all();
+        $allowed = $meeting->audienceMembers()->whereNull('deleted_at')->whereIn('id', $memberIds)->pluck('id')->all();
         $invalid = array_diff($memberIds, $allowed, $alreadyMarked);
 
         if ($invalid !== []) {
             throw ValidationException::withMessages([
-                'marks' => $meeting->isClubMeeting()
+                'marks' => $meeting->isClubLevel()
                     ? 'Only members of this club can be marked.'
                     : 'Only members of clubs in this event\'s area can be added.',
             ]);
