@@ -85,6 +85,17 @@ class MemberController extends Controller
             'member' => $member,
             'balance' => $member->outstandingBalance(),
             'standing' => $this->standing($member),
+            'attendance' => [
+                'summary' => $member->attendanceSummary(),
+                'records' => $member->attendances()
+                    ->with(['meeting:id,level,chapter_id,district_id,type,title,held_on', 'meeting.chapter:id,name', 'meeting.district:id,name'])
+                    ->join('meetings', 'meetings.id', '=', 'meeting_attendances.meeting_id')
+                    ->orderByDesc('meetings.held_on')
+                    ->orderByDesc('meeting_attendances.id')
+                    ->select('meeting_attendances.*')
+                    ->limit(50)
+                    ->get(),
+            ],
             'statusChanges' => $member->statusChanges()->with('changedBy:id,name')->orderByDesc('effective_on')->orderByDesc('id')->get(),
             'transfers' => $member->transfers()
                 ->with(['fromChapter:id,name', 'toChapter:id,name', 'requester:id,name', 'decider:id,name'])

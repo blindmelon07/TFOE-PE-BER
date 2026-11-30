@@ -11,6 +11,7 @@ import {
     DescriptionList,
     EmptyState,
     Skeleton,
+    StatCard,
 } from '@/components/ui/card';
 import { Field, Input, Select } from '@/components/ui/form';
 import { Modal } from '@/components/ui/modal';
@@ -20,6 +21,7 @@ import { date, datetime, displayValue, money, titleCase } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { store as storeBilling } from '@/routes/billings';
 import { download, store as issueDocument } from '@/routes/documents';
+import { show as showMeeting } from '@/routes/meetings';
 import { destroy, edit, show } from '@/routes/members';
 import {
     index as transfersIndex,
@@ -35,6 +37,8 @@ import {
     show as showPayment,
 } from '@/routes/payments';
 import type {
+    AttendanceRecord,
+    AttendanceSummary,
     AuditEntry,
     Billing,
     Chapter,
@@ -52,6 +56,7 @@ type Props = {
     member: Member;
     balance: number;
     standing: MemberStanding;
+    attendance: { summary: AttendanceSummary; records: AttendanceRecord[] };
     statusChanges: MemberStatusChange[];
     transfers: MemberTransfer[];
     canTransfer: boolean;
@@ -73,6 +78,7 @@ const tabs = [
     'Payments',
     'Documents',
     'Officer terms',
+    'Attendance',
     'Status history',
     'History',
 ] as const;
@@ -266,6 +272,9 @@ export default function MemberShow(props: Props) {
                 <DocumentsTab documents={props.documents} />
             )}
             {tab === 'Officer terms' && <OfficerTermsTab {...props} />}
+            {tab === 'Attendance' && (
+                <AttendanceTab attendance={props.attendance} />
+            )}
             {tab === 'Status history' && (
                 <>
                     <StatusHistoryTab statusChanges={props.statusChanges} />
@@ -959,6 +968,91 @@ function StatusHistoryTab({
                 </Table>
             )}
         </Card>
+    );
+}
+
+function AttendanceTab({ attendance }: { attendance: Props['attendance'] }) {
+    const { summary, records } = attendance;
+
+    return (
+        <>
+            <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <StatCard
+                    label="Attendance rate"
+                    value={summary.rate === null ? '—' : `${summary.rate}%`}
+                    hint="Club meetings, excused absences left out"
+                    tone="brand"
+                />
+                <StatCard
+                    label="Present"
+                    value={summary.present}
+                    tone="success"
+                />
+                <StatCard
+                    label="Absent / Excused"
+                    value={`${summary.absent} / ${summary.excused}`}
+                    tone="warning"
+                />
+                <StatCard
+                    label="Events attended"
+                    value={summary.events_attended}
+                    hint="District and region events"
+                />
+            </div>
+            <Card>
+                <CardHeader
+                    title="Recent attendance"
+                    description="The last 50 meetings and events this member was marked for"
+                />
+                {records.length === 0 ? (
+                    <EmptyState title="No attendance recorded" />
+                ) : (
+                    <Table>
+                        <thead>
+                            <tr>
+                                <Th>Date</Th>
+                                <Th>Meeting</Th>
+                                <Th>Status</Th>
+                                <Th>Note</Th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {records.map((record) => (
+                                <Tr key={record.id}>
+                                    <Td className="whitespace-nowrap">
+                                        {date(record.meeting?.held_on ?? null)}
+                                    </Td>
+                                    <Td>
+                                        <Link
+                                            href={showMeeting.url(
+                                                record.meeting_id,
+                                            )}
+                                            className="font-medium text-fg hover:text-brand-700 dark:hover:text-brand-300"
+                                        >
+                                            {record.meeting?.title}
+                                        </Link>
+                                        <p className="text-xs text-fg-subtle">
+                                            {record.meeting?.level === 'club'
+                                                ? record.meeting.chapter?.name
+                                                : record.meeting?.level ===
+                                                    'district'
+                                                  ? `${record.meeting.district?.name ?? 'District'} event`
+                                                  : 'Region event'}
+                                        </p>
+                                    </Td>
+                                    <Td>
+                                        <StatusBadge status={record.status} />
+                                    </Td>
+                                    <Td className="text-fg-muted">
+                                        {record.note ?? '—'}
+                                    </Td>
+                                </Tr>
+                            ))}
+                        </tbody>
+                    </Table>
+                )}
+            </Card>
+        </>
     );
 }
 

@@ -125,6 +125,57 @@ export type MemberTransfer = {
     decider?: { id: number; name: string } | null;
 };
 
+export type AttendanceStatus = 'present' | 'absent' | 'excused';
+
+export type Meeting = {
+    id: number;
+    level: 'club' | 'district' | 'region';
+    chapter_id: number | null;
+    district_id: number | null;
+    type: string;
+    title: string;
+    held_on: string;
+    starts_at: string | null;
+    location: string | null;
+    notes: string | null;
+    created_at: string;
+    host: string;
+    chapter?: Pick<Chapter, 'id' | 'name'> | null;
+    district?: Pick<District, 'id' | 'name'> | null;
+    creator?: { id: number; name: string } | null;
+    present_count?: number;
+    marked_count?: number;
+};
+
+export type RollEntry = {
+    member: Pick<
+        MemberSummary,
+        'id' | 'member_no' | 'first_name' | 'last_name' | 'full_name' | 'photo_url'
+    >;
+    chapter: string | null;
+    status: AttendanceStatus | null;
+    note: string | null;
+};
+
+export type AttendanceRecord = {
+    id: number;
+    meeting_id: number;
+    status: AttendanceStatus;
+    note: string | null;
+    meeting?: Pick<
+        Meeting,
+        'id' | 'level' | 'type' | 'title' | 'held_on' | 'chapter' | 'district'
+    >;
+};
+
+export type AttendanceSummary = {
+    present: number;
+    absent: number;
+    excused: number;
+    rate: number | null;
+    events_attended: number;
+};
+
 export type MemberStanding = {
     in_good_standing: boolean;
     delinquent_balance: number;

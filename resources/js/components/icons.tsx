@@ -87,3 +87,9 @@ export const DownloadIcon = base(
     <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3" />,
 );
 export const PlusIcon = base(<path d="M12 5v14M5 12h14" />);
+export const CalendarIcon = base(
+    <>
+        <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
+        <path d="M3.5 10h17M8 3v4M16 3v4" />
+    </>,
+);
