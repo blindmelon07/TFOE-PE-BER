@@ -3,6 +3,7 @@ import type { ComponentType, ReactNode, SVGProps } from 'react';
 import { useState } from 'react';
 import {
     BuildingIcon,
+    CakeIcon,
     CalendarIcon,
     ChartIcon,
     CogIcon,
@@ -29,6 +30,7 @@ import { dashboard, logout } from '@/routes';
 import { index as announcements } from '@/routes/announcements';
 import { index as auditLogs } from '@/routes/audit-logs';
 import { index as billings } from '@/routes/billings';
+import { index as celebrations } from '@/routes/celebrations';
 import { index as chapters } from '@/routes/chapters';
 import { index as districts } from '@/routes/districts';
 import { index as documents } from '@/routes/documents';
@@ -84,6 +86,12 @@ const groups: NavGroup[] = [
                 label: 'Meetings',
                 href: meetings.url(),
                 icon: CalendarIcon,
+                permission: 'members.view',
+            },
+            {
+                label: 'Birthdays',
+                href: celebrations.url(),
+                icon: CakeIcon,
                 permission: 'members.view',
             },
             {

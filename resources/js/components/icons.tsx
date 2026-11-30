@@ -90,6 +90,9 @@ export const PlusIcon = base(<path d="M12 5v14M5 12h14" />);
 export const MegaphoneIcon = base(
     <path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" />,
 );
+export const CakeIcon = base(
+    <path d="M4 20h16M5 20v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7M5 15c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 5 0M12 11V8M12 5.5v.01" />,
+);
 export const CalendarIcon = base(
     <>
         <rect x="3.5" y="5" width="17" height="15.5" rx="2" />

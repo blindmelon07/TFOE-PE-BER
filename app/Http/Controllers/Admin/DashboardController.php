@@ -11,6 +11,8 @@ use App\Models\AuditLog;
 use App\Models\Billing;
 use App\Models\Member;
 use App\Models\Payment;
+use App\Services\CelebrationFinder;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -18,7 +20,7 @@ use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request): Response
+    public function __invoke(Request $request, CelebrationFinder $celebrations): Response
     {
         $canSeeFinance = $request->user()?->can('payments.view') ?? false;
 
@@ -44,6 +46,9 @@ class DashboardController extends Controller
                 ->orderByDesc('id')
                 ->limit(8)
                 ->get() : [],
+            'celebrations' => ($request->user()?->can('members.view') ?? false)
+                ? array_slice($celebrations->between(CarbonImmutable::today(), CarbonImmutable::today()->addDays(30)), 0, 8)
+                : [],
             'announcements' => Announcement::query()
                 ->with(['chapter:id,name', 'district:id,name'])
                 ->current()
