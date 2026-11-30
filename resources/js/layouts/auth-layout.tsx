@@ -9,22 +9,14 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
     return (
         <div className="grid min-h-screen lg:grid-cols-2">
             <div className="relative hidden flex-col justify-between overflow-hidden bg-brand-950 p-10 text-white lg:flex">
-                <div
-                    aria-hidden
-                    className="absolute inset-0 opacity-[0.07]"
-                    style={{
-                        backgroundImage:
-                            'repeating-linear-gradient(45deg, #fff 0, #fff 1px, transparent 1px, transparent 14px)',
-                    }}
-                />
                 <span className="relative text-lg font-semibold">
                     {org.name}
                 </span>
                 <div className="relative max-w-md">
                     <OrgLogo className="mb-8 size-44 drop-shadow-xl" />
                     <p className="text-3xl leading-tight font-semibold">
-                        One home for the brotherhood's members, dues, and
-                        records.
+                        The official portal for Sorsogon Eagles District
+                        members.
                     </p>
                     <p className="mt-4 text-brand-200">
                         Pay your dues online, download your certificates, and
