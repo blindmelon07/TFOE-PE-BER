@@ -24,7 +24,9 @@
         .back h4 { margin: 0 0 4px; font-size: 8px; }
         .notice { margin: 0 0 26px; }
         .sig { margin-top: 0; border-top: 1px solid #111827; width: 120px; text-align: center; padding-top: 2px; font-size: 7px; }
-        .verify { margin-top: 8px; font-size: 6px; color: #374151; word-wrap: break-word; }
+        .verify { margin-top: 8px; font-size: 6px; color: #374151; word-wrap: break-word; width: 150px; }
+        .qr { position: absolute; right: 10px; bottom: 10px; width: 54px; text-align: center; font-size: 5px; color: #374151; }
+        .qr img { width: 54px; height: 54px; display: block; }
     </style>
 </head>
 <body>
@@ -73,6 +75,7 @@
         President
     </div>
     <div class="verify">ID {{ $documentNo }} &middot; Verify: {{ $verificationUrl }}</div>
+    <div class="qr"><img src="{{ $qrCode }}" alt="">Scan to verify</div>
 </div>
 </body>
 </html>

@@ -17,6 +17,8 @@
         .sign td { width: 50%; }
         .line { border-top: 1px solid #111827; width: 220px; padding-top: 4px; font-weight: bold; text-align: center; }
         .role { width: 220px; text-align: center; }
+        .qr { position: fixed; right: 0; bottom: 22px; width: 84px; text-align: center; font-family: 'DejaVu Sans', sans-serif; font-size: 8px; color: #6b7280; }
+        .qr img { width: 84px; height: 84px; display: block; }
         .foot { position: fixed; bottom: -20px; left: 0; right: 0; text-align: center; font-family: 'DejaVu Sans', sans-serif; font-size: 9px; color: #6b7280; }
     </style>
 </head>
@@ -64,6 +66,7 @@
     </tr>
 </table>
 
+<div class="qr"><img src="{{ $qrCode }}" alt="">Scan to verify</div>
 <div class="foot">Verify the authenticity of this document at {{ $verificationUrl }} (code {{ $verificationCode }})</div>
 </body>
 </html>
