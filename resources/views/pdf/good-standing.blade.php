@@ -6,9 +6,9 @@
     <style>
         @page { margin: 56px 64px; }
         body { font-family: 'DejaVu Serif', serif; font-size: 13px; color: #111827; line-height: 1.7; }
-        .head { text-align: center; border-bottom: 2px solid #7c2d12; padding-bottom: 12px; }
+        .head { text-align: center; border-bottom: 2px solid #213053; padding-bottom: 12px; }
         .logo { height: 70px; }
-        .org { font-size: 20px; font-weight: bold; text-transform: uppercase; color: #7c2d12; letter-spacing: 1px; }
+        .org { font-size: 20px; font-weight: bold; text-transform: uppercase; color: #213053; letter-spacing: 1px; }
         .muted { color: #6b7280; font-size: 11px; }
         .title { text-align: center; font-size: 22px; letter-spacing: 2px; margin: 34px 0 24px; font-weight: bold; }
         .meta { font-family: 'DejaVu Sans', sans-serif; font-size: 11px; margin-bottom: 18px; }
