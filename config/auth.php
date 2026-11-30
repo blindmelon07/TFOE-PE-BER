@@ -114,4 +114,21 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Super Administrator
+    |--------------------------------------------------------------------------
+    |
+    | The first admin account, created on a live site with
+    | `php artisan db:seed --class=SuperAdminSeeder --force`. Leave the
+    | password empty to have a strong one generated and printed once.
+    |
+    */
+
+    'superadmin' => [
+        'name' => env('SUPERADMIN_NAME', 'System Administrator'),
+        'email' => env('SUPERADMIN_EMAIL'),
+        'password' => env('SUPERADMIN_PASSWORD'),
+    ],
+
 ];
