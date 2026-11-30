@@ -8,7 +8,7 @@
         body { margin: 0; font-family: 'DejaVu Sans', sans-serif; color: #111827; }
         .card { width: 242px; height: 152px; position: relative; overflow: hidden; }
         .front { background: #fff; }
-        .band { background: #7c2d12; color: #fff; min-height: 30px; padding: 4px 8px; }
+        .band { background: #213053; color: #fff; min-height: 30px; padding: 4px 8px; }
         .band .org { font-size: 7px; line-height: 1.15; font-weight: bold; text-transform: uppercase; letter-spacing: .3px; }
         .band .chapter { font-size: 6.5px; opacity: .9; margin-top: 1px; }
         .band img { height: 22px; float: right; }
@@ -19,7 +19,7 @@
         .name { font-size: 10px; font-weight: bold; line-height: 1.2; }
         .label { font-size: 6px; color: #6b7280; text-transform: uppercase; margin-top: 4px; }
         .value { font-size: 8px; font-weight: bold; }
-        .foot { position: absolute; bottom: 0; left: 0; right: 0; height: 12px; background: #b45309; color: #fff; font-size: 6px; text-align: center; line-height: 12px; }
+        .foot { position: absolute; bottom: 0; left: 0; right: 0; height: 12px; background: #9a7425; color: #fff; font-size: 6px; text-align: center; line-height: 12px; }
         .back { padding: 10px 12px; font-size: 7px; line-height: 1.5; page-break-before: always; }
         .back h4 { margin: 0 0 4px; font-size: 8px; }
         .notice { margin: 0 0 26px; }

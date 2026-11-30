@@ -6,10 +6,10 @@
     <style>
         @page { margin: 0; }
         body { margin: 0; font-family: 'DejaVu Serif', serif; color: #1f2937; }
-        .frame { position: absolute; top: 24px; left: 24px; right: 24px; bottom: 24px; border: 6px double #7c2d12; }
-        .inner { position: absolute; top: 40px; left: 40px; right: 40px; bottom: 40px; border: 1px solid #b45309; text-align: center; padding: 30px 60px; }
+        .frame { position: absolute; top: 24px; left: 24px; right: 24px; bottom: 24px; border: 6px double #213053; }
+        .inner { position: absolute; top: 40px; left: 40px; right: 40px; bottom: 40px; border: 1px solid #9a7425; text-align: center; padding: 30px 60px; }
         .logo { height: 80px; margin-bottom: 6px; }
-        .org { font-size: 26px; letter-spacing: 2px; text-transform: uppercase; color: #7c2d12; font-weight: bold; }
+        .org { font-size: 26px; letter-spacing: 2px; text-transform: uppercase; color: #213053; font-weight: bold; }
         .org-sub { font-size: 12px; color: #6b7280; margin-top: 2px; }
         .title { font-size: 40px; margin: 26px 0 6px; color: #111827; letter-spacing: 3px; }
         .lead { font-size: 14px; color: #4b5563; font-style: italic; }
