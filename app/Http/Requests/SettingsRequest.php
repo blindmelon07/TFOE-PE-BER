@@ -30,6 +30,8 @@ class SettingsRequest extends FormRequest
             'treasurer_name' => ['nullable', 'string', 'max:150'],
             'id_card_validity_years' => ['required', 'integer', 'min:1', 'max:10'],
             'good_standing_grace_days' => ['required', 'integer', 'min:0', 'max:365'],
+            'reminder_days_before_due' => ['required', 'integer', 'min:0', 'max:60'],
+            'reminder_overdue_interval_days' => ['required', 'integer', 'min:0', 'max:90'],
             'logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg', 'max:1024'],
         ];
     }

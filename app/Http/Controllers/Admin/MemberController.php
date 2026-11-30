@@ -110,7 +110,7 @@ class MemberController extends Controller
                 ->whereKeyNot($member->chapter_id)
                 ->orderBy('name')
                 ->get(['id', 'name']),
-            'billings' => $member->billings()->with('feeType:id,name')->latest()->orderByDesc('id')->limit(100)->get(),
+            'billings' => $member->billings()->with('feeType:id,name')->withMax('reminders as last_reminded_at', 'created_at')->latest()->orderByDesc('id')->limit(100)->get(),
             'payments' => $member->payments()->latest()->orderByDesc('id')->limit(100)->get(),
             'documents' => $member->documents()->latest('issued_at')->orderByDesc('id')->get(),
             'officerTerms' => $member->officerTerms()->with('chapter:id,name')->orderByDesc('term_start')->get(),

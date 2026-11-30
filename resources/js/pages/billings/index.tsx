@@ -9,8 +9,9 @@ import { Field, Input, Select } from '@/components/ui/form';
 import { Modal } from '@/components/ui/modal';
 import { Pagination, Table, Td, Th, Tr } from '@/components/ui/table';
 import { useCan } from '@/hooks/use-can';
-import { date, money } from '@/lib/format';
+import { date, datetime, money } from '@/lib/format';
 import { cancel, generate, waive } from '@/routes/billings';
+import { overdue as remindOverdue } from '@/routes/billings/reminders';
 import { show as showMember } from '@/routes/members';
 import type { Billing, Chapter, FeeType, Option, Paginated } from '@/types';
 
@@ -33,6 +34,7 @@ export default function BillingsIndex({
 }: Props) {
     const can = useCan();
     const [generateOpen, setGenerateOpen] = useState(false);
+    const [remindOpen, setRemindOpen] = useState(false);
     const [feeTypeId, setFeeTypeId] = useState<string>('');
     const [closing, setClosing] = useState<{
         billing: Billing;
@@ -50,9 +52,17 @@ export default function BillingsIndex({
                 description="Dues and fees charged to members."
                 actions={
                     can('billings.manage') && (
-                        <Button onClick={() => setGenerateOpen(true)}>
-                            Generate billings
-                        </Button>
+                        <>
+                            <Button
+                                variant="outline"
+                                onClick={() => setRemindOpen(true)}
+                            >
+                                Send overdue reminders
+                            </Button>
+                            <Button onClick={() => setGenerateOpen(true)}>
+                                Generate billings
+                            </Button>
+                        </>
                     )
                 }
             />
@@ -97,6 +107,7 @@ export default function BillingsIndex({
                                 <Th className="text-right">Amount</Th>
                                 <Th className="text-right">Balance</Th>
                                 <Th>Status</Th>
+                                <Th>Last reminded</Th>
                                 <Th />
                             </tr>
                         </thead>
@@ -155,6 +166,20 @@ export default function BillingsIndex({
                                             <StatusBadge
                                                 status={billing.status}
                                             />
+                                        </Td>
+                                        <Td
+                                            className="text-fg-muted"
+                                            title={
+                                                billing.last_reminded_at
+                                                    ? datetime(
+                                                          billing.last_reminded_at,
+                                                      )
+                                                    : undefined
+                                            }
+                                        >
+                                            {billing.last_reminded_at
+                                                ? date(billing.last_reminded_at)
+                                                : '—'}
                                         </Td>
                                         <Td className="text-right whitespace-nowrap">
                                             {can('billings.manage') &&
@@ -288,6 +313,51 @@ export default function BillingsIndex({
                                 </Button>
                                 <Button type="submit" loading={processing}>
                                     Generate
+                                </Button>
+                            </div>
+                        </>
+                    )}
+                </Form>
+            </Modal>
+
+            <Modal
+                open={remindOpen}
+                onClose={() => setRemindOpen(false)}
+                title="Send overdue reminders"
+                description="Emails every active member with overdue dues a list of what they owe. Members already reminded today are skipped."
+            >
+                <Form
+                    {...remindOverdue.form()}
+                    options={{ preserveScroll: true }}
+                    onSuccess={() => setRemindOpen(false)}
+                    className="grid gap-4"
+                >
+                    {({ errors, processing }) => (
+                        <>
+                            <Field
+                                label="Club"
+                                htmlFor="remind_chapter_id"
+                                error={errors.chapter_id}
+                            >
+                                <Select
+                                    id="remind_chapter_id"
+                                    name="chapter_id"
+                                    placeholder="All my clubs"
+                                    options={chapters.map((c) => ({
+                                        value: c.id,
+                                        label: c.name,
+                                    }))}
+                                />
+                            </Field>
+                            <div className="flex justify-end gap-2">
+                                <Button
+                                    variant="ghost"
+                                    onClick={() => setRemindOpen(false)}
+                                >
+                                    Cancel
+                                </Button>
+                                <Button type="submit" loading={processing}>
+                                    Send reminders
                                 </Button>
                             </div>
                         </>

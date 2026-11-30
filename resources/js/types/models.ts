@@ -259,6 +259,7 @@ export type Billing = {
     status: BillingStatus;
     remarks: string | null;
     created_at: string;
+    last_reminded_at?: string | null;
     member?: MemberSummary;
     fee_type?: { id: number; name: string } | null;
     items?: FeeItem[];

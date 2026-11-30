@@ -46,6 +46,8 @@ class Setting extends Model
         'treasurer_name' => '',
         'id_card_validity_years' => '1',
         'good_standing_grace_days' => '30',
+        'reminder_days_before_due' => '7',
+        'reminder_overdue_interval_days' => '7',
     ];
 
     /**

@@ -25,6 +25,7 @@ class BillingController extends Controller
 
         $billings = Billing::query()
             ->with(['member:id,member_no,first_name,last_name,middle_name,suffix', 'feeType:id,name'])
+            ->withMax('reminders as last_reminded_at', 'created_at')
             ->when($filters['search'] ?? null, fn ($query, $term) => $query->where(fn ($query) => $query
                 ->where('reference_no', 'like', "%{$term}%")
                 ->orWhereHas('member', fn ($member) => $member->search($term))))

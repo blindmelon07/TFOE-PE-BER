@@ -20,6 +20,7 @@ import { useCan } from '@/hooks/use-can';
 import { date, datetime, displayValue, money, titleCase } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { store as storeBilling } from '@/routes/billings';
+import { member as remindMember } from '@/routes/billings/reminders';
 import { download, store as issueDocument } from '@/routes/documents';
 import { show as showMeeting } from '@/routes/meetings';
 import { destroy, edit, show } from '@/routes/members';
@@ -496,7 +497,7 @@ function ProfileTab({ member }: { member: Member }) {
     );
 }
 
-function BillingsTab({ member, billings }: Props) {
+function BillingsTab({ member, billings, balance }: Props) {
     const can = useCan();
     const [open, setOpen] = useState(false);
 
@@ -507,13 +508,30 @@ function BillingsTab({ member, billings }: Props) {
                 description="Dues and fees charged to this member"
                 actions={
                     can('billings.manage') && (
-                        <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => setOpen(true)}
-                        >
-                            Add billing
-                        </Button>
+                        <div className="flex flex-wrap gap-2">
+                            {member.email && balance > 0 && (
+                                <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    onClick={() =>
+                                        router.post(
+                                            remindMember.url(member.id),
+                                            {},
+                                            { preserveScroll: true },
+                                        )
+                                    }
+                                >
+                                    Send dues reminder
+                                </Button>
+                            )}
+                            <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => setOpen(true)}
+                            >
+                                Add billing
+                            </Button>
+                        </div>
                     )
                 }
             />
@@ -529,6 +547,7 @@ function BillingsTab({ member, billings }: Props) {
                             <Th className="text-right">Amount</Th>
                             <Th className="text-right">Balance</Th>
                             <Th>Status</Th>
+                            <Th>Last reminded</Th>
                         </tr>
                     </thead>
                     <tbody>
@@ -555,6 +574,18 @@ function BillingsTab({ member, billings }: Props) {
                                 </Td>
                                 <Td>
                                     <StatusBadge status={billing.status} />
+                                </Td>
+                                <Td
+                                    className="text-fg-muted"
+                                    title={
+                                        billing.last_reminded_at
+                                            ? datetime(billing.last_reminded_at)
+                                            : undefined
+                                    }
+                                >
+                                    {billing.last_reminded_at
+                                        ? date(billing.last_reminded_at)
+                                        : '—'}
                                 </Td>
                             </Tr>
                         ))}
