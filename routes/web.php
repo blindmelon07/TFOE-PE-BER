@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\BillingController;
+use App\Http\Controllers\Admin\BillingReminderController;
 use App\Http\Controllers\Admin\CelebrationController;
 use App\Http\Controllers\Admin\ChapterController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -149,6 +150,8 @@ Route::middleware('auth')->group(function () {
             Route::post('billings/generate', [BillingController::class, 'generate'])->name('billings.generate');
             Route::post('billings/{billing}/waive', [BillingController::class, 'waive'])->name('billings.waive');
             Route::post('billings/{billing}/cancel', [BillingController::class, 'cancel'])->name('billings.cancel');
+            Route::post('billings/reminders', [BillingReminderController::class, 'overdue'])->name('billings.reminders.overdue');
+            Route::post('members/{member}/dues-reminder', [BillingReminderController::class, 'member'])->name('billings.reminders.member');
         });
 
         Route::middleware('permission:payments.record')->group(function () {

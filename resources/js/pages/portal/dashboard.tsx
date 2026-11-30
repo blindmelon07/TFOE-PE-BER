@@ -18,6 +18,12 @@ type Props = {
     announcements: Announcement[];
     delinquentBalance: number;
     graceDays: number;
+    overdueBalance: number;
+    upcomingDue: {
+        amount: number;
+        due_date: string;
+        is_today: boolean;
+    } | null;
     dueBillings: Billing[];
     recentPayments: Payment[];
 };
@@ -29,6 +35,8 @@ export default function PortalDashboard({
     announcements,
     delinquentBalance,
     graceDays,
+    overdueBalance,
+    upcomingDue,
     dueBillings,
     recentPayments,
 }: Props) {
@@ -53,6 +61,44 @@ export default function PortalDashboard({
                     </p>
                 </div>
             </div>
+
+            {(overdueBalance > 0 || upcomingDue) && (
+                <div
+                    role="status"
+                    className={cn(
+                        'mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-3 text-sm',
+                        overdueBalance > 0
+                            ? 'border-red-200 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200'
+                            : 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-200',
+                    )}
+                >
+                    <p>
+                        {overdueBalance > 0 && (
+                            <>
+                                You have{' '}
+                                <strong className="font-semibold">
+                                    {money(overdueBalance)}
+                                </strong>{' '}
+                                in overdue dues.
+                            </>
+                        )}
+                        {overdueBalance > 0 && upcomingDue && ' '}
+                        {upcomingDue && (
+                            <>
+                                <strong className="font-semibold">
+                                    {money(upcomingDue.amount)}
+                                </strong>{' '}
+                                {upcomingDue.is_today
+                                    ? 'is due today.'
+                                    : `falls due on ${date(upcomingDue.due_date)}.`}
+                            </>
+                        )}
+                    </p>
+                    <LinkButton href={billingsIndex.url()} size="sm">
+                        Pay now
+                    </LinkButton>
+                </div>
+            )}
 
             {announcements.length > 0 && (
                 <Card className="mb-6">

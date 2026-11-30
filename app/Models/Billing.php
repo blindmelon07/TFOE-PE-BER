@@ -37,6 +37,7 @@ use Illuminate\Support\Str;
  * @property-read int $balance
  * @property-read Member $member
  * @property-read FeeType|null $feeType
+ * @property-read string|null $last_reminded_at From withMax('reminders', 'created_at')
  */
 #[Fillable(['reference_no', 'member_id', 'fee_type_id', 'description', 'period_label', 'amount', 'amount_paid', 'district_share', 'region_share', 'national_share', 'due_date', 'status', 'remarks', 'generated_by'])]
 class Billing extends Model
@@ -133,6 +134,16 @@ class Billing extends Model
     }
 
     /**
+     * Whether the billing is still owed and its due date has passed.
+     */
+    public function isOverdue(): bool
+    {
+        return in_array($this->status, BillingStatus::outstanding(), true)
+            && $this->due_date !== null
+            && $this->due_date->lt(today());
+    }
+
+    /**
      * Recompute status from the amount paid. Waived and cancelled billings keep their status.
      */
     public function refreshStatus(): void
@@ -222,5 +233,15 @@ class Billing extends Model
     public function paymentItems(): HasMany
     {
         return $this->hasMany(PaymentItem::class);
+    }
+
+    /**
+     * Dues reminders that mentioned this billing.
+     *
+     * @return HasMany<BillingReminder, $this>
+     */
+    public function reminders(): HasMany
+    {
+        return $this->hasMany(BillingReminder::class);
     }
 }

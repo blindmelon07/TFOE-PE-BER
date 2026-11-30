@@ -150,6 +150,33 @@ export default function OrganizationSettings({
                                 </CardBody>
                             </Card>
 
+                            <Card>
+                                <CardHeader
+                                    title="Dues reminders"
+                                    description="Emailed each morning to active members with an email address. Set a value to 0 to turn that reminder off."
+                                />
+                                <CardBody className="grid gap-5 sm:grid-cols-2">
+                                    {text(
+                                        'reminder_days_before_due',
+                                        'Heads-up before due date (days)',
+                                        {
+                                            required: true,
+                                            type: 'number',
+                                            hint: 'One reminder this many days before a billing falls due',
+                                        },
+                                    )}
+                                    {text(
+                                        'reminder_overdue_interval_days',
+                                        'Repeat while overdue (every N days)',
+                                        {
+                                            required: true,
+                                            type: 'number',
+                                            hint: 'Overdue billings are reminded again at this interval until paid',
+                                        },
+                                    )}
+                                </CardBody>
+                            </Card>
+
                             {Object.keys(errors).length > 0 && (
                                 <p className="text-sm text-red-600">
                                     Please fix the highlighted fields:{' '}
