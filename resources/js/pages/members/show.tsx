@@ -36,6 +36,8 @@ import type {
     Chapter,
     GeneratedDocument,
     Member,
+    MemberStanding,
+    MemberStatusChange,
     OfficerTerm,
     Option,
     Payment,
@@ -44,6 +46,8 @@ import type {
 type Props = {
     member: Member;
     balance: number;
+    standing: MemberStanding;
+    statusChanges: MemberStatusChange[];
     billings: Billing[];
     payments: Payment[];
     documents: GeneratedDocument[];
@@ -60,12 +64,13 @@ const tabs = [
     'Payments',
     'Documents',
     'Officer terms',
+    'Status history',
     'History',
 ] as const;
 type Tab = (typeof tabs)[number];
 
 export default function MemberShow(props: Props) {
-    const { member, balance } = props;
+    const { member, balance, standing } = props;
     const can = useCan();
     const [tab, setTab] = useState<Tab>('Profile');
     const [issueOpen, setIssueOpen] = useState(false);
@@ -83,6 +88,13 @@ export default function MemberShow(props: Props) {
                                 {member.full_name}
                             </h1>
                             <StatusBadge status={member.status} />
+                            {standing.in_good_standing ? (
+                                <Badge tone="green">Good standing</Badge>
+                            ) : (
+                                standing.delinquent_balance > 0 && (
+                                    <Badge tone="red">Delinquent</Badge>
+                                )
+                            )}
                             {member.user ? (
                                 <Badge tone="blue">Portal access</Badge>
                             ) : (
@@ -112,6 +124,12 @@ export default function MemberShow(props: Props) {
                         >
                             {money(balance)}
                         </p>
+                        {standing.delinquent_balance > 0 && (
+                            <p className="mt-0.5 text-xs text-red-700 dark:text-red-300">
+                                {money(standing.delinquent_balance)} overdue
+                                more than {standing.grace_days} days
+                            </p>
+                        )}
                     </div>
                 </CardBody>
                 <div className="flex flex-wrap gap-2 border-t border-line px-5 py-3">
@@ -210,6 +228,9 @@ export default function MemberShow(props: Props) {
                 <DocumentsTab documents={props.documents} />
             )}
             {tab === 'Officer terms' && <OfficerTermsTab {...props} />}
+            {tab === 'Status history' && (
+                <StatusHistoryTab statusChanges={props.statusChanges} />
+            )}
             {tab === 'History' && <HistoryTab auditLogs={props.auditLogs} />}
 
             <Modal
@@ -250,7 +271,9 @@ export default function MemberShow(props: Props) {
                             <p className="text-xs text-fg-subtle">
                                 Official receipts are issued automatically when
                                 a payment is settled. A good standing
-                                certificate requires a zero balance.
+                                certificate requires an active member with no
+                                dues overdue more than {standing.grace_days}{' '}
+                                days.
                             </p>
                             <div className="flex justify-end gap-2">
                                 <Button
@@ -755,6 +778,71 @@ function OfficerTermsTab({ member, officerTerms, chapters, positions }: Props) {
                         </>
                     )}
                 </Form>
+            )}
+        </Card>
+    );
+}
+
+function StatusHistoryTab({
+    statusChanges,
+}: {
+    statusChanges: MemberStatusChange[];
+}) {
+    return (
+        <Card>
+            <CardHeader
+                title="Status history"
+                description="Every change to this member's status, newest first"
+            />
+            {statusChanges.length === 0 ? (
+                <EmptyState title="No status changes recorded" />
+            ) : (
+                <Table>
+                    <thead>
+                        <tr>
+                            <Th>Effective</Th>
+                            <Th>Change</Th>
+                            <Th>Reason</Th>
+                            <Th>Recorded by</Th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {statusChanges.map((change) => (
+                            <Tr key={change.id}>
+                                <Td className="whitespace-nowrap">
+                                    {date(change.effective_on)}
+                                </Td>
+                                <Td>
+                                    <div className="flex items-center gap-1.5">
+                                        {change.from_status && (
+                                            <>
+                                                <StatusBadge
+                                                    status={change.from_status}
+                                                />
+                                                <span
+                                                    aria-label="to"
+                                                    className="text-fg-subtle"
+                                                >
+                                                    →
+                                                </span>
+                                            </>
+                                        )}
+                                        <StatusBadge
+                                            status={change.to_status}
+                                        />
+                                    </div>
+                                </Td>
+                                <Td className="text-fg-muted">
+                                    {change.reason ?? '—'}
+                                </Td>
+                                <Td className="text-xs whitespace-nowrap text-fg-subtle">
+                                    {change.changed_by?.name ?? 'System'} ·{' '}
+                                    {datetime(change.created_at)}
+                                </Td>
+                            </Tr>
+                        ))}
+                    </tbody>
+                </Table>
             )}
         </Card>
     );

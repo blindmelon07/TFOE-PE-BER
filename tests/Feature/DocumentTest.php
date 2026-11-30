@@ -25,13 +25,13 @@ it('generates a document PDF for each type that applies to an active member', fu
     expect(Storage::disk('local')->get($document->file_path))->toStartWith('%PDF');
 })->with([DocumentType::MembershipCertificate, DocumentType::GoodStanding, DocumentType::IdCard]);
 
-it('refuses a good standing certificate when the member has an unpaid balance', function () {
+it('refuses a good standing certificate when the member has dues overdue past the grace period', function () {
     $member = Member::factory()->create();
-    Billing::factory()->for($member)->create();
+    Billing::factory()->for($member)->overdue(31)->create();
 
     $this->actingAs(clubOfficer(User::ROLE_SECRETARY, $member->chapter))
         ->post(route('documents.store'), ['member_id' => $member->id, 'type' => DocumentType::GoodStanding->value])
-        ->assertSessionHasErrors(['type' => 'A good standing certificate can only be issued to active members with no outstanding balance.']);
+        ->assertSessionHasErrors(['type' => 'A good standing certificate can only be issued to active members with no dues overdue past the grace period.']);
 
     expect(GeneratedDocument::query()->count())->toBe(0);
 });

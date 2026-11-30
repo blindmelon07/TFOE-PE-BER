@@ -29,6 +29,7 @@ class SettingsRequest extends FormRequest
             'secretary_name' => ['nullable', 'string', 'max:150'],
             'treasurer_name' => ['nullable', 'string', 'max:150'],
             'id_card_validity_years' => ['required', 'integer', 'min:1', 'max:10'],
+            'good_standing_grace_days' => ['required', 'integer', 'min:0', 'max:365'],
             'logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg', 'max:1024'],
         ];
     }

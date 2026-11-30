@@ -25,6 +25,8 @@ export default function MemberForm({
     const [sponsorId, setSponsorId] = useState<number | null>(
         member?.sponsor_id ?? null,
     );
+    const [status, setStatus] = useState<string>(member?.status ?? 'active');
+    const statusChanged = member !== undefined && status !== member.status;
     const action = member ? update.form(member.id) : store.form();
 
     return (
@@ -245,11 +247,49 @@ export default function MemberForm({
                                         id="status"
                                         name="status"
                                         options={statuses}
-                                        defaultValue={
-                                            member?.status ?? 'active'
+                                        value={status}
+                                        onChange={(event) =>
+                                            setStatus(event.target.value)
                                         }
                                     />
                                 </Field>
+                                {statusChanged && (
+                                    <div className="grid gap-5 rounded-lg border border-line bg-surface-muted p-4 sm:col-span-2 sm:grid-cols-3 lg:col-span-3">
+                                        <p className="text-sm text-fg-muted sm:col-span-3">
+                                            This status change is saved to the
+                                            member's status history. Both fields
+                                            are optional.
+                                        </p>
+                                        <Field
+                                            label="Effective date"
+                                            htmlFor="status_effective_on"
+                                            error={errors.status_effective_on}
+                                            hint="Defaults to today"
+                                        >
+                                            <Input
+                                                id="status_effective_on"
+                                                name="status_effective_on"
+                                                type="date"
+                                                max={new Date().toLocaleDateString(
+                                                    'en-CA',
+                                                )}
+                                            />
+                                        </Field>
+                                        <Field
+                                            label="Reason"
+                                            htmlFor="status_reason"
+                                            error={errors.status_reason}
+                                            className="sm:col-span-2"
+                                        >
+                                            <Input
+                                                id="status_reason"
+                                                name="status_reason"
+                                                maxLength={255}
+                                                placeholder="e.g. Six months of unpaid dues"
+                                            />
+                                        </Field>
+                                    </div>
+                                )}
                                 <Field
                                     label="Alias / Fraternal name"
                                     htmlFor="alias"

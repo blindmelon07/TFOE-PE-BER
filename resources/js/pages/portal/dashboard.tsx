@@ -13,6 +13,8 @@ type Props = {
     member: Member;
     balance: number;
     goodStanding: boolean;
+    delinquentBalance: number;
+    graceDays: number;
     dueBillings: Billing[];
     recentPayments: Payment[];
 };
@@ -21,6 +23,8 @@ export default function PortalDashboard({
     member,
     balance,
     goodStanding,
+    delinquentBalance,
+    graceDays,
     dueBillings,
     recentPayments,
 }: Props) {
@@ -72,6 +76,13 @@ export default function PortalDashboard({
                                 ? 'Pay online with GCash, Maya, card, or QRPh.'
                                 : 'You are all paid up. Thank you!'}
                         </p>
+                        {delinquentBalance > 0 && (
+                            <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/50 dark:text-red-300">
+                                {money(delinquentBalance)} is overdue more than{' '}
+                                {graceDays} days. Settle it to stay in good
+                                standing.
+                            </p>
+                        )}
                         {balance > 0 && (
                             <LinkButton
                                 href={billingsIndex.url()}

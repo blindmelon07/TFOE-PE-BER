@@ -138,6 +138,15 @@ export default function OrganizationSettings({
                                         'ID card validity (years)',
                                         { required: true, type: 'number' },
                                     )}
+                                    {text(
+                                        'good_standing_grace_days',
+                                        'Good standing grace period (days)',
+                                        {
+                                            required: true,
+                                            type: 'number',
+                                            hint: 'Dues overdue longer than this make a member delinquent',
+                                        },
+                                    )}
                                 </CardBody>
                             </Card>
 

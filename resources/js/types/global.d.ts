@@ -1,4 +1,5 @@
 import type { Auth } from '@/types/auth';
+import type { ImportResult } from '@/types/models';
 
 declare module 'react' {
     interface InputHTMLAttributes<T> {
@@ -16,6 +17,7 @@ declare module '@inertiajs/core' {
         };
         flashDataType: {
             toast?: { type: 'success' | 'error' | 'info'; message: string };
+            importResult?: ImportResult;
         };
     }
 }
