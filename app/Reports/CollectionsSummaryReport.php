@@ -111,8 +111,8 @@ class CollectionsSummaryReport extends Report
             ->whereIn('chapters.id', $this->includedClubIds())
             ->select('chapters.id', 'chapters.name', 'districts.name as district_name')
             ->selectSub($this->aggregate($this->activeMembers(), 'COUNT(*)')->whereColumn('members.chapter_id', 'chapters.id'), 'active_members')
-            ->selectSub($this->aggregate($this->paidPayments(), 'COUNT(*)')->whereColumn('members.chapter_id', 'chapters.id'), 'transactions')
-            ->selectSub($this->aggregate($this->paidPayments(), 'SUM(payments.amount)')->whereColumn('members.chapter_id', 'chapters.id'), 'collected')
+            ->selectSub($this->aggregate($this->paidPayments(), 'COUNT(*)', 'payments.chapter_id')->whereColumn('payments.chapter_id', 'chapters.id'), 'transactions')
+            ->selectSub($this->aggregate($this->paidPayments(), 'SUM(payments.amount)', 'payments.chapter_id')->whereColumn('payments.chapter_id', 'chapters.id'), 'collected')
             ->selectSub($this->aggregate($this->outstandingBillings(), 'SUM(billings.amount - billings.amount_paid)')->whereColumn('members.chapter_id', 'chapters.id'), 'outstanding')
             ->orderBy('districts.name')
             ->orderBy('chapters.name')
@@ -124,8 +124,8 @@ class CollectionsSummaryReport extends Report
      */
     private function districtQuery(): Builder
     {
-        $inDistrict = fn (QueryBuilder $query): QueryBuilder => $query
-            ->join('chapters', 'chapters.id', '=', 'members.chapter_id')
+        $inDistrict = fn (QueryBuilder $query, string $clubColumn = 'members.chapter_id'): QueryBuilder => $query
+            ->join('chapters', 'chapters.id', '=', $clubColumn)
             ->whereColumn('chapters.district_id', 'districts.id');
 
         return District::query()
@@ -136,8 +136,8 @@ class CollectionsSummaryReport extends Report
                 'clubs',
             )
             ->selectSub($inDistrict($this->aggregate($this->activeMembers(), 'COUNT(*)')), 'active_members')
-            ->selectSub($inDistrict($this->aggregate($this->paidPayments(), 'COUNT(*)')), 'transactions')
-            ->selectSub($inDistrict($this->aggregate($this->paidPayments(), 'SUM(payments.amount)')), 'collected')
+            ->selectSub($inDistrict($this->aggregate($this->paidPayments(), 'COUNT(*)', 'payments.chapter_id'), 'payments.chapter_id'), 'transactions')
+            ->selectSub($inDistrict($this->aggregate($this->paidPayments(), 'SUM(payments.amount)', 'payments.chapter_id'), 'payments.chapter_id'), 'collected')
             ->selectSub($inDistrict($this->aggregate($this->outstandingBillings(), 'SUM(billings.amount - billings.amount_paid)')), 'outstanding')
             ->orderBy('districts.name')
             ->orderBy('districts.id');
@@ -163,12 +163,13 @@ class CollectionsSummaryReport extends Report
 
     /**
      * Wrap a subquery in an aggregate that returns 0 instead of null, limited to the included clubs.
+     * Payments count under the club that collected them; members and billings under the member's club.
      */
-    private function aggregate(QueryBuilder $query, string $expression): QueryBuilder
+    private function aggregate(QueryBuilder $query, string $expression, string $clubColumn = 'members.chapter_id'): QueryBuilder
     {
         return $query
             ->selectRaw("COALESCE({$expression}, 0)")
-            ->whereIn('members.chapter_id', $this->includedClubIds());
+            ->whereIn($clubColumn, $this->includedClubIds());
     }
 
     private function activeMembers(): QueryBuilder
@@ -181,7 +182,6 @@ class CollectionsSummaryReport extends Report
     private function paidPayments(): QueryBuilder
     {
         return DB::table('payments')
-            ->join('members', 'members.id', '=', 'payments.member_id')
             ->where('payments.status', PaymentStatus::Paid->value)
             ->where('payments.paid_at', '>=', $this->from()->startOfDay())
             ->where('payments.paid_at', '<=', $this->to()->endOfDay());

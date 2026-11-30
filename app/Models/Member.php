@@ -153,6 +153,16 @@ class Member extends Model
     }
 
     /**
+     * Every transfer of this member, including those between clubs outside the viewer's jurisdiction.
+     *
+     * @return HasMany<MemberTransfer, $this>
+     */
+    public function transfers(): HasMany
+    {
+        return $this->hasMany(MemberTransfer::class)->withoutGlobalScope(MemberTransfer::JURISDICTION_SCOPE);
+    }
+
+    /**
      * @return HasMany<Billing, $this>
      */
     public function billings(): HasMany
@@ -191,7 +201,7 @@ class Member extends Model
      */
     public function delinquentBalance(): int
     {
-        return (int) $this->billings()
+        return (int) $this->unscopedBillings()
             ->beyondGracePeriod()
             ->sum(DB::raw('amount - amount_paid'));
     }
@@ -201,7 +211,18 @@ class Member extends Model
      */
     public function isDelinquent(): bool
     {
-        return $this->billings()->beyondGracePeriod()->exists();
+        return $this->unscopedBillings()->beyondGracePeriod()->exists();
+    }
+
+    /**
+     * The member's billings regardless of the viewer's jurisdiction. Standing must be judged on the full record,
+     * e.g. when the receiving club accepts a transfer of a member it cannot see yet.
+     *
+     * @return HasMany<Billing, $this>
+     */
+    private function unscopedBillings(): HasMany
+    {
+        return $this->billings()->withoutGlobalScope(Billing::JURISDICTION_SCOPE);
     }
 
     /**

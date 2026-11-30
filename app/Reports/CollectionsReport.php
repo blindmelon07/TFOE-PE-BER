@@ -82,7 +82,7 @@ class CollectionsReport extends Report
     protected function query(): Builder
     {
         return $this->baseQuery()
-            ->with('member:id,member_no,first_name,last_name,chapter_id', 'member.chapter:id,name')
+            ->with('member:id,member_no,first_name,last_name', 'chapter:id,name')
             ->orderBy('paid_at')
             ->orderBy('id');
     }
@@ -101,7 +101,7 @@ class CollectionsReport extends Report
             ->where('paid_at', '<=', now()->parse($to)->endOfDay())
             ->when($this->filter('method'), fn (Builder $query, mixed $method) => $query->where('method', $method))
             ->when($this->filter('channel'), fn (Builder $query, mixed $channel) => $query->where('channel', $channel))
-            ->when($this->filter('chapter_id') || $this->filter('district_id'), fn (Builder $query) => $query->whereHas('member', fn (Builder $member) => $this->applyOrgFilters($member)));
+            ->when($this->filter('chapter_id') || $this->filter('district_id'), fn (Builder $query) => $this->applyOrgFilters($query, 'payments.chapter_id'));
     }
 
     public function filterSummary(): string
@@ -123,7 +123,7 @@ class CollectionsReport extends Report
             'reference_no' => $row->reference_no,
             'member_no' => $row->member->member_no,
             'member' => "{$row->member->last_name}, {$row->member->first_name}",
-            'chapter' => $row->member->chapter->name,
+            'chapter' => $row->chapter?->name,
             'method' => $row->method?->label(),
             'channel' => $row->channel->label(),
             'amount' => $row->amount,

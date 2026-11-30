@@ -30,7 +30,10 @@ class MemberRequest extends FormRequest
 
         return [
             'member_no' => ['nullable', 'string', 'max:30', Rule::unique('members', 'member_no')->ignore($member)],
-            'chapter_id' => ['required', 'integer', $this->manageableChapterRule()],
+            // Moving an existing member to another club goes through a transfer, so the club is fixed on edit.
+            'chapter_id' => $member
+                ? ['sometimes', 'integer', Rule::in([$member->chapter_id])]
+                : ['required', 'integer', $this->manageableChapterRule()],
             'sponsor_id' => ['nullable', 'integer', Rule::exists('members', 'id'), Rule::notIn(array_filter([$member?->id]))],
             'first_name' => ['required', 'string', 'max:100'],
             'middle_name' => ['nullable', 'string', 'max:100'],

@@ -106,6 +106,25 @@ export type MemberStatusChange = {
     changed_by?: { id: number; name: string } | null;
 };
 
+export type TransferStatus = 'pending' | 'completed' | 'declined' | 'cancelled';
+
+export type MemberTransfer = {
+    id: number;
+    member_id: number;
+    from_chapter_id: number;
+    to_chapter_id: number;
+    status: TransferStatus;
+    reason: string | null;
+    decided_at: string | null;
+    decision_note: string | null;
+    created_at: string;
+    member?: MemberSummary;
+    from_chapter?: Pick<Chapter, 'id' | 'name'>;
+    to_chapter?: Pick<Chapter, 'id' | 'name'>;
+    requester?: { id: number; name: string } | null;
+    decider?: { id: number; name: string } | null;
+};
+
 export type MemberStanding = {
     in_good_standing: boolean;
     delinquent_balance: number;

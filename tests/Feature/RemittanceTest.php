@@ -13,6 +13,7 @@ use App\Models\Member;
 use App\Models\Payment;
 use App\Models\Remittance;
 use App\Models\User;
+use App\Services\RemittanceLedger;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
@@ -332,4 +333,16 @@ describe('overview and reports', function () {
 
         $this->actingAs($this->districtTreasurer)->get(route('remittances.proof', $remittance))->assertOk()->assertDownload();
     });
+});
+
+it('keeps a payment on the collecting club\'s remittance after the member transfers', function () {
+    $payment = ($this->payCash)(($this->bill)(), 100000);
+    $newClub = Chapter::factory()->for($this->north)->create();
+    $this->member->update(['chapter_id' => $newClub->id]);
+    $ledger = app(RemittanceLedger::class);
+
+    expect($ledger->eligiblePayments(RemittanceType::ClubToDistrict, $this->north, $this->club, null, now())->pluck('id'))
+        ->toContain($payment->id)
+        ->and($ledger->eligiblePayments(RemittanceType::ClubToDistrict, $this->north, $newClub, null, now())->pluck('id'))
+        ->not->toContain($payment->id);
 });

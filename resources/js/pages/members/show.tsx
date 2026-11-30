@@ -21,6 +21,10 @@ import { cn } from '@/lib/utils';
 import { store as storeBilling } from '@/routes/billings';
 import { download, store as issueDocument } from '@/routes/documents';
 import { destroy, edit, show } from '@/routes/members';
+import {
+    index as transfersIndex,
+    store as requestTransfer,
+} from '@/routes/transfers';
 import { store as inviteToPortal } from '@/routes/members/account';
 import {
     destroy as destroyTerm,
@@ -38,6 +42,7 @@ import type {
     Member,
     MemberStanding,
     MemberStatusChange,
+    MemberTransfer,
     OfficerTerm,
     Option,
     Payment,
@@ -48,6 +53,10 @@ type Props = {
     balance: number;
     standing: MemberStanding;
     statusChanges: MemberStatusChange[];
+    transfers: MemberTransfer[];
+    canTransfer: boolean;
+    transferIsImmediate: boolean;
+    transferClubs: Pick<Chapter, 'id' | 'name'>[];
     billings: Billing[];
     payments: Payment[];
     documents: GeneratedDocument[];
@@ -74,10 +83,30 @@ export default function MemberShow(props: Props) {
     const can = useCan();
     const [tab, setTab] = useState<Tab>('Profile');
     const [issueOpen, setIssueOpen] = useState(false);
+    const [transferOpen, setTransferOpen] = useState(false);
+    const pendingTransfer = props.transfers.find(
+        (transfer) => transfer.status === 'pending',
+    );
 
     return (
         <>
             <Head title={member.full_name} />
+
+            {pendingTransfer && (
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200">
+                    <span>
+                        Transfer to{' '}
+                        <strong>{pendingTransfer.to_chapter?.name}</strong> is
+                        awaiting acceptance by that club.
+                    </span>
+                    <Link
+                        href={transfersIndex.url()}
+                        className="font-medium underline"
+                    >
+                        View transfers
+                    </Link>
+                </div>
+            )}
 
             <Card className="mb-6">
                 <CardBody className="flex flex-wrap items-center gap-5">
@@ -161,6 +190,15 @@ export default function MemberShow(props: Props) {
                             Issue document
                         </Button>
                     )}
+                    {props.canTransfer && !pendingTransfer && (
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setTransferOpen(true)}
+                        >
+                            Transfer
+                        </Button>
+                    )}
                     {can('members.manage') && member.email && (
                         <Button
                             variant="ghost"
@@ -229,9 +267,85 @@ export default function MemberShow(props: Props) {
             )}
             {tab === 'Officer terms' && <OfficerTermsTab {...props} />}
             {tab === 'Status history' && (
-                <StatusHistoryTab statusChanges={props.statusChanges} />
+                <>
+                    <StatusHistoryTab statusChanges={props.statusChanges} />
+                    <TransfersCard transfers={props.transfers} />
+                </>
             )}
             {tab === 'History' && <HistoryTab auditLogs={props.auditLogs} />}
+
+            <Modal
+                open={transferOpen}
+                onClose={() => setTransferOpen(false)}
+                title="Transfer to another club"
+                description={`${member.full_name} · currently ${member.chapter?.name ?? ''}`}
+                size="sm"
+            >
+                <Form
+                    {...requestTransfer.form(member.id)}
+                    options={{ preserveScroll: true }}
+                    onSuccess={() => setTransferOpen(false)}
+                    resetOnSuccess
+                >
+                    {({ errors, processing }) => (
+                        <div className="flex flex-col gap-4">
+                            <Field
+                                label="Receiving club"
+                                htmlFor="to_chapter_id"
+                                error={errors.to_chapter_id}
+                                required
+                            >
+                                <Select
+                                    id="to_chapter_id"
+                                    name="to_chapter_id"
+                                    required
+                                    placeholder="Select club"
+                                    options={props.transferClubs.map(
+                                        (club) => ({
+                                            value: club.id,
+                                            label: club.name,
+                                        }),
+                                    )}
+                                />
+                            </Field>
+                            <Field
+                                label="Reason"
+                                htmlFor="transfer_reason"
+                                error={errors.reason}
+                            >
+                                <Input
+                                    id="transfer_reason"
+                                    name="reason"
+                                    maxLength={255}
+                                    placeholder="e.g. Moved to another town"
+                                />
+                            </Field>
+                            <p className="text-xs text-fg-subtle">
+                                Only active members in good standing can
+                                transfer.{' '}
+                                {props.transferIsImmediate
+                                    ? 'As admin, the member moves immediately.'
+                                    : 'The receiving club must accept before the member moves.'}{' '}
+                                Payments already collected stay with this club;
+                                unpaid billings move with the member.
+                            </p>
+                            <div className="flex justify-end gap-2">
+                                <Button
+                                    variant="ghost"
+                                    onClick={() => setTransferOpen(false)}
+                                >
+                                    Cancel
+                                </Button>
+                                <Button type="submit" loading={processing}>
+                                    {props.transferIsImmediate
+                                        ? 'Transfer now'
+                                        : 'Request transfer'}
+                                </Button>
+                            </div>
+                        </div>
+                    )}
+                </Form>
+            </Modal>
 
             <Modal
                 open={issueOpen}
@@ -838,6 +952,61 @@ function StatusHistoryTab({
                                 <Td className="text-xs whitespace-nowrap text-fg-subtle">
                                     {change.changed_by?.name ?? 'System'} ·{' '}
                                     {datetime(change.created_at)}
+                                </Td>
+                            </Tr>
+                        ))}
+                    </tbody>
+                </Table>
+            )}
+        </Card>
+    );
+}
+
+function TransfersCard({ transfers }: { transfers: MemberTransfer[] }) {
+    return (
+        <Card className="mt-6">
+            <CardHeader
+                title="Club transfers"
+                description="Moves between clubs, newest first"
+            />
+            {transfers.length === 0 ? (
+                <EmptyState title="No transfers" />
+            ) : (
+                <Table>
+                    <thead>
+                        <tr>
+                            <Th>Requested</Th>
+                            <Th>From → To</Th>
+                            <Th>Status</Th>
+                            <Th>Notes</Th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {transfers.map((transfer) => (
+                            <Tr key={transfer.id}>
+                                <Td className="whitespace-nowrap">
+                                    <p>{date(transfer.created_at)}</p>
+                                    <p className="text-xs text-fg-subtle">
+                                        {transfer.requester?.name ?? 'System'}
+                                    </p>
+                                </Td>
+                                <Td>
+                                    {transfer.from_chapter?.name} →{' '}
+                                    {transfer.to_chapter?.name}
+                                </Td>
+                                <Td>
+                                    <StatusBadge status={transfer.status} />
+                                    {transfer.decided_at && (
+                                        <p className="mt-1 text-xs text-fg-subtle">
+                                            {transfer.decider?.name ?? 'System'}{' '}
+                                            · {date(transfer.decided_at)}
+                                        </p>
+                                    )}
+                                </Td>
+                                <Td className="text-fg-muted">
+                                    {[transfer.reason, transfer.decision_note]
+                                        .filter(Boolean)
+                                        .join(' · ') || '—'}
                                 </Td>
                             </Tr>
                         ))}

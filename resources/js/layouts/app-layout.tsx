@@ -36,6 +36,7 @@ import { dashboard as portalDashboard } from '@/routes/portal';
 import { edit as profileEdit } from '@/routes/profile';
 import { index as remittances } from '@/routes/remittances';
 import { index as reports } from '@/routes/reports';
+import { index as transfers } from '@/routes/transfers';
 import { edit as settingsEdit } from '@/routes/settings';
 import { index as users } from '@/routes/users';
 
@@ -67,6 +68,12 @@ const groups: NavGroup[] = [
                 label: 'Members',
                 href: members.url(),
                 icon: UsersIcon,
+                permission: 'members.view',
+            },
+            {
+                label: 'Transfers',
+                href: transfers.url(),
+                icon: TransferIcon,
                 permission: 'members.view',
             },
             {
