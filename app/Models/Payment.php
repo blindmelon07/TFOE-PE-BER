@@ -27,6 +27,7 @@ use Illuminate\Support\Str;
  * @property string $reference_no
  * @property string|null $or_number
  * @property int $member_id
+ * @property int|null $chapter_id The club that collected the payment; it stays put if the member transfers.
  * @property PaymentChannel $channel
  * @property PaymentMethod|null $method
  * @property int $amount Amount in centavos
@@ -48,7 +49,7 @@ use Illuminate\Support\Str;
  * @property-read GeneratedDocument|null $receipt
  */
 #[Fillable([
-    'reference_no', 'or_number', 'member_id', 'channel', 'method', 'amount', 'status', 'paymongo_checkout_id',
+    'reference_no', 'or_number', 'member_id', 'chapter_id', 'channel', 'method', 'amount', 'status', 'paymongo_checkout_id',
     'paymongo_payment_id', 'checkout_url', 'paid_at', 'recorded_by', 'remarks', 'voided_at', 'voided_by',
     'void_reason', 'metadata',
 ])]
@@ -64,13 +65,22 @@ class Payment extends Model
      */
     protected static function constrainToChapters(Builder $query, array $chapterIds): void
     {
-        static::constrainMemberOwnedToChapters($query, $chapterIds);
+        // A club sees its current members' payments and every payment it collected, even after the member moved.
+        $query->where(function (Builder $query) use ($chapterIds): void {
+            static::constrainMemberOwnedToChapters($query, $chapterIds);
+            $query->orWhereIn($query->getModel()->qualifyColumn('chapter_id'), $chapterIds);
+        });
     }
 
     protected static function booted(): void
     {
         static::creating(function (Payment $payment): void {
             $payment->reference_no ??= 'PAY-'.now()->format('ymd').'-'.Str::upper(Str::random(8));
+            $payment->chapter_id ??= Member::query()
+                ->withoutGlobalScope(Member::JURISDICTION_SCOPE)
+                ->withTrashed()
+                ->whereKey($payment->member_id)
+                ->value('chapter_id');
         });
     }
 
@@ -96,6 +106,16 @@ class Payment extends Model
     public function member(): BelongsTo
     {
         return $this->belongsTo(Member::class);
+    }
+
+    /**
+     * The club that collected the payment.
+     *
+     * @return BelongsTo<Chapter, $this>
+     */
+    public function chapter(): BelongsTo
+    {
+        return $this->belongsTo(Chapter::class)->withoutGlobalScope(Chapter::JURISDICTION_SCOPE);
     }
 
     /**

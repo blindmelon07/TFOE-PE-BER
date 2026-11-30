@@ -15,6 +15,7 @@ use App\Models\AuditLog;
 use App\Models\Chapter;
 use App\Models\District;
 use App\Models\Member;
+use App\Models\MemberTransfer;
 use App\Models\Setting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -66,7 +67,7 @@ class MemberController extends Controller
         return to_route('members.show', $member);
     }
 
-    public function show(Member $member): Response
+    public function show(Request $request, Member $member): Response
     {
         $member->load(['chapter:id,name', 'sponsor:id,member_no,first_name,last_name', 'user:id,email,is_active,last_login_at']);
 
@@ -75,6 +76,19 @@ class MemberController extends Controller
             'balance' => $member->outstandingBalance(),
             'standing' => $this->standing($member),
             'statusChanges' => $member->statusChanges()->with('changedBy:id,name')->orderByDesc('effective_on')->orderByDesc('id')->get(),
+            'transfers' => $member->transfers()
+                ->with(['fromChapter:id,name', 'toChapter:id,name', 'requester:id,name', 'decider:id,name'])
+                ->latest()
+                ->orderByDesc('id')
+                ->get(),
+            'canTransfer' => $request->user()?->can('request', [MemberTransfer::class, $member]) ?? false,
+            'transferIsImmediate' => $request->user()?->isAdmin() ?? false,
+            'transferClubs' => Chapter::query()
+                ->withoutGlobalScope(Chapter::JURISDICTION_SCOPE)
+                ->where('is_active', true)
+                ->whereKeyNot($member->chapter_id)
+                ->orderBy('name')
+                ->get(['id', 'name']),
             'billings' => $member->billings()->with('feeType:id,name')->latest()->orderByDesc('id')->limit(100)->get(),
             'payments' => $member->payments()->latest()->orderByDesc('id')->limit(100)->get(),
             'documents' => $member->documents()->latest('issued_at')->orderByDesc('id')->get(),

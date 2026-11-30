@@ -63,12 +63,12 @@ class RemittanceLedger
             })
             ->where('payments.paid_at', '<=', $to->endOfDay())
             ->when($from, fn ($query, CarbonInterface $from) => $query->where('payments.paid_at', '>=', $from->startOfDay()))
-            ->when($district, fn ($query, District $district) => $query->whereIn('payments.member_id', fn (QueryBuilder $members) => $members
-                ->select('members.id')
-                ->from('members')
-                ->join('chapters', 'chapters.id', '=', 'members.chapter_id')
+            // Each payment belongs to the club that collected it, even if the member has since transferred.
+            ->when($district, fn ($query, District $district) => $query->whereIn('payments.chapter_id', fn (QueryBuilder $chapters) => $chapters
+                ->select('chapters.id')
+                ->from('chapters')
                 ->where('chapters.district_id', $district->id)
-                ->when($chapter, fn (QueryBuilder $query, Chapter $chapter) => $query->where('members.chapter_id', $chapter->id))))
+                ->when($chapter, fn (QueryBuilder $query, Chapter $chapter) => $query->where('chapters.id', $chapter->id))))
             ->whereNotExists(fn (QueryBuilder $links) => $links
                 ->selectRaw('1')
                 ->from('remittance_payment')

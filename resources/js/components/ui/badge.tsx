@@ -64,6 +64,9 @@ const statusTones: Record<string, Tone> = {
     submitted: 'amber',
     confirmed: 'green',
     rejected: 'red',
+    // transfers
+    completed: 'green',
+    declined: 'red',
 };
 
 export function StatusBadge({ status }: { status: string }) {

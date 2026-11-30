@@ -223,12 +223,18 @@ export default function MemberForm({
                                     label="Club"
                                     htmlFor="chapter_id"
                                     error={errors.chapter_id}
+                                    hint={
+                                        member
+                                            ? 'Use Transfer on the member page to move clubs'
+                                            : undefined
+                                    }
                                     required
                                 >
                                     <Select
                                         id="chapter_id"
                                         name="chapter_id"
                                         required
+                                        disabled={member !== undefined}
                                         placeholder="Select club"
                                         options={chapters.map((chapter) => ({
                                             value: chapter.id,

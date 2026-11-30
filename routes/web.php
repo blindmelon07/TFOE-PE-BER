@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\MemberAccountController;
 use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Admin\MemberImportController;
 use App\Http\Controllers\Admin\MemberSearchController;
+use App\Http\Controllers\Admin\MemberTransferController;
 use App\Http\Controllers\Admin\OfficerTermController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\RemittanceController;
@@ -80,6 +81,7 @@ Route::middleware('auth')->group(function () {
 
         Route::middleware('permission:members.view')->group(function () {
             Route::get('members', [MemberController::class, 'index'])->name('members.index');
+            Route::get('transfers', [MemberTransferController::class, 'index'])->name('transfers.index');
             Route::get('members/create', [MemberController::class, 'create'])->middleware('permission:members.manage')->name('members.create');
             Route::get('members/import', [MemberImportController::class, 'create'])->middleware('permission:members.manage')->name('members.import.create');
             Route::get('members/import/template', [MemberImportController::class, 'template'])->middleware('permission:members.manage')->name('members.import.template');
@@ -90,6 +92,10 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:members.manage')->group(function () {
             Route::post('members', [MemberController::class, 'store'])->name('members.store');
             Route::post('members/import', [MemberImportController::class, 'store'])->middleware('throttle:10,1')->name('members.import.store');
+            Route::post('members/{member}/transfers', [MemberTransferController::class, 'store'])->name('transfers.store');
+            Route::post('transfers/{transfer}/accept', [MemberTransferController::class, 'accept'])->name('transfers.accept');
+            Route::post('transfers/{transfer}/decline', [MemberTransferController::class, 'decline'])->name('transfers.decline');
+            Route::post('transfers/{transfer}/cancel', [MemberTransferController::class, 'cancel'])->name('transfers.cancel');
             Route::put('members/{member}', [MemberController::class, 'update'])->name('members.update');
             Route::delete('members/{member}', [MemberController::class, 'destroy'])->name('members.destroy');
             Route::post('members/{member}/account', [MemberAccountController::class, 'store'])->name('members.account.store');
