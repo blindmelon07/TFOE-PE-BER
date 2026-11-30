@@ -18,6 +18,7 @@ class ReportRegistry
         'remittance-status' => RemittanceStatusReport::class,
         'statement' => StatementOfAccountReport::class,
         'officers' => OfficersRosterReport::class,
+        'attendance' => AttendanceReport::class,
         'audit-log' => AuditLogReport::class,
     ];
 

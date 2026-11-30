@@ -4,9 +4,11 @@ namespace App\Models;
 
 use App\Concerns\Auditable;
 use App\Concerns\ScopedToJurisdiction;
+use App\Enums\AttendanceStatus;
 use App\Enums\BillingStatus;
 use App\Enums\CivilStatus;
 use App\Enums\Gender;
+use App\Enums\JurisdictionLevel;
 use App\Enums\MemberStatus;
 use Database\Factories\MemberFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -160,6 +162,46 @@ class Member extends Model
     public function transfers(): HasMany
     {
         return $this->hasMany(MemberTransfer::class)->withoutGlobalScope(MemberTransfer::JURISDICTION_SCOPE);
+    }
+
+    /**
+     * @return HasMany<MeetingAttendance, $this>
+     */
+    public function attendances(): HasMany
+    {
+        return $this->hasMany(MeetingAttendance::class);
+    }
+
+    /**
+     * Attendance at club meetings (the rate excludes excused absences) and the number of district or region events
+     * attended.
+     *
+     * @return array{present: int, absent: int, excused: int, rate: int|null, events_attended: int}
+     */
+    public function attendanceSummary(): array
+    {
+        $counts = $this->attendances()
+            ->join('meetings', 'meetings.id', '=', 'meeting_attendances.meeting_id')
+            ->selectRaw('meetings.level, meeting_attendances.status, COUNT(*) as total')
+            ->groupBy('meetings.level', 'meeting_attendances.status')
+            ->toBase()
+            ->get();
+
+        $count = fn (bool $clubMeetings, string $status): int => (int) $counts
+            ->filter(fn (object $row): bool => ($row->level === JurisdictionLevel::Club->value) === $clubMeetings
+                && $row->status === $status)
+            ->sum('total');
+
+        $present = $count(true, AttendanceStatus::Present->value);
+        $absent = $count(true, AttendanceStatus::Absent->value);
+
+        return [
+            'present' => $present,
+            'absent' => $absent,
+            'excused' => $count(true, AttendanceStatus::Excused->value),
+            'rate' => $present + $absent === 0 ? null : (int) round($present * 100 / ($present + $absent)),
+            'events_attended' => $count(false, AttendanceStatus::Present->value),
+        ];
     }
 
     /**

@@ -7,6 +7,8 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DistrictController;
 use App\Http\Controllers\Admin\DocumentController;
 use App\Http\Controllers\Admin\FeeTypeController;
+use App\Http\Controllers\Admin\MeetingAttendanceController;
+use App\Http\Controllers\Admin\MeetingController;
 use App\Http\Controllers\Admin\MemberAccountController;
 use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Admin\MemberDuplicateController;
@@ -83,12 +85,21 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:members.view')->group(function () {
             Route::get('members', [MemberController::class, 'index'])->name('members.index');
             Route::get('transfers', [MemberTransferController::class, 'index'])->name('transfers.index');
+            Route::get('meetings', [MeetingController::class, 'index'])->name('meetings.index');
+            Route::get('meetings/{meeting}', [MeetingController::class, 'show'])->name('meetings.show');
             Route::get('members/create', [MemberController::class, 'create'])->middleware('permission:members.manage')->name('members.create');
             Route::get('members/import', [MemberImportController::class, 'create'])->middleware('permission:members.manage')->name('members.import.create');
             Route::get('members/import/template', [MemberImportController::class, 'template'])->middleware('permission:members.manage')->name('members.import.template');
             Route::get('members/duplicates', MemberDuplicateController::class)->middleware(['permission:members.manage', 'throttle:60,1'])->name('members.duplicates');
             Route::get('members/{member}', [MemberController::class, 'show'])->name('members.show');
             Route::get('members/{member}/edit', [MemberController::class, 'edit'])->middleware('permission:members.manage')->name('members.edit');
+        });
+
+        Route::middleware('permission:meetings.manage')->group(function () {
+            Route::post('meetings', [MeetingController::class, 'store'])->name('meetings.store');
+            Route::put('meetings/{meeting}', [MeetingController::class, 'update'])->name('meetings.update');
+            Route::delete('meetings/{meeting}', [MeetingController::class, 'destroy'])->name('meetings.destroy');
+            Route::put('meetings/{meeting}/attendance', [MeetingAttendanceController::class, 'update'])->name('meetings.attendance.update');
         });
 
         Route::middleware('permission:members.manage')->group(function () {

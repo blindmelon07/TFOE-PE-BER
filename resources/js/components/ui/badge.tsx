@@ -67,6 +67,10 @@ const statusTones: Record<string, Tone> = {
     // transfers
     completed: 'green',
     declined: 'red',
+    // attendance
+    present: 'green',
+    absent: 'red',
+    excused: 'blue',
 };
 
 export function StatusBadge({ status }: { status: string }) {

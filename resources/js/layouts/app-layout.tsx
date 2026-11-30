@@ -3,6 +3,7 @@ import type { ComponentType, ReactNode, SVGProps } from 'react';
 import { useState } from 'react';
 import {
     BuildingIcon,
+    CalendarIcon,
     ChartIcon,
     CogIcon,
     FileIcon,
@@ -30,6 +31,7 @@ import { index as chapters } from '@/routes/chapters';
 import { index as districts } from '@/routes/districts';
 import { index as documents } from '@/routes/documents';
 import { index as feeTypes } from '@/routes/fee-types';
+import { index as meetings } from '@/routes/meetings';
 import { index as members } from '@/routes/members';
 import { index as payments } from '@/routes/payments';
 import { dashboard as portalDashboard } from '@/routes/portal';
@@ -68,6 +70,12 @@ const groups: NavGroup[] = [
                 label: 'Members',
                 href: members.url(),
                 icon: UsersIcon,
+                permission: 'members.view',
+            },
+            {
+                label: 'Meetings',
+                href: meetings.url(),
+                icon: CalendarIcon,
                 permission: 'members.view',
             },
             {
