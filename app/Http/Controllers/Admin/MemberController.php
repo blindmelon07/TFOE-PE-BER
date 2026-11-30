@@ -17,8 +17,10 @@ use App\Models\District;
 use App\Models\Member;
 use App\Models\MemberTransfer;
 use App\Models\Setting;
+use App\Services\DuplicateMemberFinder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -58,9 +60,17 @@ class MemberController extends Controller
         return Inertia::render('members/form', $this->formOptions());
     }
 
-    public function store(MemberRequest $request, SaveMemberAction $save): RedirectResponse
+    public function store(MemberRequest $request, SaveMemberAction $save, DuplicateMemberFinder $duplicates): RedirectResponse
     {
-        $member = $save->handle($request->validated(), photo: $request->file('photo'));
+        $data = $request->safe()->except('confirmed_not_duplicate');
+
+        if (! $request->boolean('confirmed_not_duplicate') && $duplicates->find($data) !== []) {
+            throw ValidationException::withMessages([
+                'confirmed_not_duplicate' => 'This person may already be on record. Check the possible matches, then confirm this is a different person.',
+            ]);
+        }
+
+        $member = $save->handle($data, photo: $request->file('photo'));
 
         $this->toast("Member {$member->member_no} created.");
 
@@ -117,7 +127,7 @@ class MemberController extends Controller
 
     public function update(MemberRequest $request, Member $member, SaveMemberAction $save): RedirectResponse
     {
-        $save->handle($request->validated(), $member, $request->file('photo'));
+        $save->handle($request->safe()->except('confirmed_not_duplicate'), $member, $request->file('photo'));
 
         $this->toast('Member updated.');
 
