@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\BillingController;
 use App\Http\Controllers\Admin\ChapterController;
@@ -86,6 +87,7 @@ Route::middleware('auth')->group(function () {
             Route::get('members', [MemberController::class, 'index'])->name('members.index');
             Route::get('transfers', [MemberTransferController::class, 'index'])->name('transfers.index');
             Route::get('meetings', [MeetingController::class, 'index'])->name('meetings.index');
+            Route::get('announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
             Route::get('meetings/{meeting}', [MeetingController::class, 'show'])->name('meetings.show');
             Route::get('members/create', [MemberController::class, 'create'])->middleware('permission:members.manage')->name('members.create');
             Route::get('members/import', [MemberImportController::class, 'create'])->middleware('permission:members.manage')->name('members.import.create');
@@ -93,6 +95,12 @@ Route::middleware('auth')->group(function () {
             Route::get('members/duplicates', MemberDuplicateController::class)->middleware(['permission:members.manage', 'throttle:60,1'])->name('members.duplicates');
             Route::get('members/{member}', [MemberController::class, 'show'])->name('members.show');
             Route::get('members/{member}/edit', [MemberController::class, 'edit'])->middleware('permission:members.manage')->name('members.edit');
+        });
+
+        Route::middleware('permission:announcements.manage')->group(function () {
+            Route::post('announcements', [AnnouncementController::class, 'store'])->name('announcements.store');
+            Route::put('announcements/{announcement}', [AnnouncementController::class, 'update'])->name('announcements.update');
+            Route::delete('announcements/{announcement}', [AnnouncementController::class, 'destroy'])->name('announcements.destroy');
         });
 
         Route::middleware('permission:meetings.manage')->group(function () {
@@ -213,5 +221,6 @@ Route::middleware('auth')->group(function () {
         Route::get('profile', [Portal\ProfileController::class, 'show'])->name('profile.show');
         Route::put('profile', [Portal\ProfileController::class, 'update'])->name('profile.update');
         Route::get('statement', [Portal\ProfileController::class, 'statement'])->name('statement');
+        Route::get('announcements', [Portal\AnnouncementController::class, 'index'])->name('announcements.index');
     });
 });

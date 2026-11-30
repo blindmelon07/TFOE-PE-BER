@@ -239,6 +239,45 @@ class User extends Authenticatable
     }
 
     /**
+     * Whether the user sits at this level and, for a club or district, in that club or district. Permission checks are
+     * left to the caller.
+     */
+    public function hostsAt(?JurisdictionLevel $level, ?int $chapterId, ?int $districtId): bool
+    {
+        if ($level === null || $this->level !== $level) {
+            return false;
+        }
+
+        return match ($level) {
+            JurisdictionLevel::Club => $chapterId !== null && $this->chapter_id === $chapterId,
+            JurisdictionLevel::District => $districtId !== null && $this->district_id === $districtId,
+            JurisdictionLevel::Region => true,
+        };
+    }
+
+    /**
+     * Where the user's new meetings and announcements are hosted, or null for admins (who choose) and users without
+     * a level.
+     *
+     * @return array{level: string, label: string}|null
+     */
+    public function defaultHost(): ?array
+    {
+        if ($this->isAdmin() || $this->level === null) {
+            return null;
+        }
+
+        return [
+            'level' => $this->level->value,
+            'label' => match ($this->level) {
+                JurisdictionLevel::Club => $this->chapter->name ?? 'Your club',
+                JurisdictionLevel::District => $this->district->name ?? 'Your district',
+                JurisdictionLevel::Region => 'Region',
+            },
+        ];
+    }
+
+    /**
      * Short description of where the user sits in the organization, e.g. "District · Sorsogon North".
      */
     public function jurisdictionLabel(): ?string
