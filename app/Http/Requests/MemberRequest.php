@@ -46,6 +46,8 @@ class MemberRequest extends FormRequest
             'email' => ['nullable', 'email', 'max:255'],
             'initiated_at' => ['nullable', 'date'],
             'status' => ['required', Rule::enum(MemberStatus::class)],
+            'status_effective_on' => ['nullable', 'date', 'before_or_equal:today'],
+            'status_reason' => ['nullable', 'string', 'max:255'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
@@ -57,6 +59,8 @@ class MemberRequest extends FormRequest
     {
         return [
             'initiated_at' => 'date inducted',
+            'status_effective_on' => 'effective date',
+            'status_reason' => 'reason',
         ];
     }
 }

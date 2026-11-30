@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\DocumentController;
 use App\Http\Controllers\Admin\FeeTypeController;
 use App\Http\Controllers\Admin\MemberAccountController;
 use App\Http\Controllers\Admin\MemberController;
+use App\Http\Controllers\Admin\MemberImportController;
 use App\Http\Controllers\Admin\MemberSearchController;
 use App\Http\Controllers\Admin\OfficerTermController;
 use App\Http\Controllers\Admin\PaymentController;
@@ -80,12 +81,15 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:members.view')->group(function () {
             Route::get('members', [MemberController::class, 'index'])->name('members.index');
             Route::get('members/create', [MemberController::class, 'create'])->middleware('permission:members.manage')->name('members.create');
+            Route::get('members/import', [MemberImportController::class, 'create'])->middleware('permission:members.manage')->name('members.import.create');
+            Route::get('members/import/template', [MemberImportController::class, 'template'])->middleware('permission:members.manage')->name('members.import.template');
             Route::get('members/{member}', [MemberController::class, 'show'])->name('members.show');
             Route::get('members/{member}/edit', [MemberController::class, 'edit'])->middleware('permission:members.manage')->name('members.edit');
         });
 
         Route::middleware('permission:members.manage')->group(function () {
             Route::post('members', [MemberController::class, 'store'])->name('members.store');
+            Route::post('members/import', [MemberImportController::class, 'store'])->middleware('throttle:10,1')->name('members.import.store');
             Route::put('members/{member}', [MemberController::class, 'update'])->name('members.update');
             Route::delete('members/{member}', [MemberController::class, 'destroy'])->name('members.destroy');
             Route::post('members/{member}/account', [MemberAccountController::class, 'store'])->name('members.account.store');

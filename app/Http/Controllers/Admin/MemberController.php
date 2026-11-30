@@ -15,6 +15,7 @@ use App\Models\AuditLog;
 use App\Models\Chapter;
 use App\Models\District;
 use App\Models\Member;
+use App\Models\Setting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -24,15 +25,18 @@ class MemberController extends Controller
 {
     public function index(Request $request): Response
     {
-        $filters = $request->only(['search', 'district_id', 'chapter_id', 'status', 'batch']);
+        $filters = $request->only(['search', 'district_id', 'chapter_id', 'status', 'batch', 'standing']);
 
         $members = Member::query()
             ->with('chapter:id,name')
+            ->withExists(['billings as is_delinquent' => fn ($query) => $query->beyondGracePeriod()])
             ->search($filters['search'] ?? null)
             ->when($filters['chapter_id'] ?? null, fn ($query, $id) => $query->where('chapter_id', $id))
             ->when($filters['district_id'] ?? null, fn ($query, $id) => $query->whereRelation('chapter', 'district_id', $id))
             ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
             ->when($filters['batch'] ?? null, fn ($query, $batch) => $query->where('batch_name', 'like', "%{$batch}%"))
+            ->when(($filters['standing'] ?? null) === 'good', fn ($query) => $query->inGoodStanding())
+            ->when(($filters['standing'] ?? null) === 'delinquent', fn ($query) => $query->delinquent())
             ->orderBy('last_name')
             ->orderBy('first_name')
             ->orderBy('id')
@@ -69,6 +73,8 @@ class MemberController extends Controller
         return Inertia::render('members/show', [
             'member' => $member,
             'balance' => $member->outstandingBalance(),
+            'standing' => $this->standing($member),
+            'statusChanges' => $member->statusChanges()->with('changedBy:id,name')->orderByDesc('effective_on')->orderByDesc('id')->get(),
             'billings' => $member->billings()->with('feeType:id,name')->latest()->orderByDesc('id')->limit(100)->get(),
             'payments' => $member->payments()->latest()->orderByDesc('id')->limit(100)->get(),
             'documents' => $member->documents()->latest('issued_at')->orderByDesc('id')->get(),
@@ -119,6 +125,18 @@ class MemberController extends Controller
         $this->toast("Member {$member->member_no} archived.");
 
         return to_route('members.index');
+    }
+
+    /**
+     * @return array{in_good_standing: bool, delinquent_balance: int, grace_days: int}
+     */
+    private function standing(Member $member): array
+    {
+        return [
+            'in_good_standing' => $member->isInGoodStanding(),
+            'delinquent_balance' => $member->delinquentBalance(),
+            'grace_days' => (int) Setting::get('good_standing_grace_days'),
+        ];
     }
 
     /**

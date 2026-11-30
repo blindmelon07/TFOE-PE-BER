@@ -50,6 +50,7 @@ use Illuminate\Support\Facades\Storage;
  * @property-read Chapter $chapter
  * @property-read User|null $user
  * @property-read Member|null $sponsor
+ * @property-read bool|null $is_delinquent
  */
 #[Fillable([
     'member_no', 'user_id', 'chapter_id', 'sponsor_id', 'first_name', 'middle_name', 'last_name', 'suffix',
@@ -144,6 +145,14 @@ class Member extends Model
     }
 
     /**
+     * @return HasMany<MemberStatusChange, $this>
+     */
+    public function statusChanges(): HasMany
+    {
+        return $this->hasMany(MemberStatusChange::class);
+    }
+
+    /**
      * @return HasMany<Billing, $this>
      */
     public function billings(): HasMany
@@ -177,9 +186,47 @@ class Member extends Model
             ->sum(DB::raw('amount - amount_paid'));
     }
 
+    /**
+     * Unpaid balance in centavos on billings overdue by more than the grace period.
+     */
+    public function delinquentBalance(): int
+    {
+        return (int) $this->billings()
+            ->beyondGracePeriod()
+            ->sum(DB::raw('amount - amount_paid'));
+    }
+
+    /**
+     * Whether the member has a billing overdue by more than the grace period.
+     */
+    public function isDelinquent(): bool
+    {
+        return $this->billings()->beyondGracePeriod()->exists();
+    }
+
+    /**
+     * Active and no billing overdue by more than the grace period. Balances not yet past it do not count.
+     */
     public function isInGoodStanding(): bool
     {
-        return $this->status === MemberStatus::Active && $this->outstandingBalance() === 0;
+        return $this->status === MemberStatus::Active && ! $this->isDelinquent();
+    }
+
+    /**
+     * @param  Builder<Member>  $query
+     */
+    public function scopeDelinquent(Builder $query): void
+    {
+        $query->whereHas('billings', fn (Builder $billings) => $billings->beyondGracePeriod());
+    }
+
+    /**
+     * @param  Builder<Member>  $query
+     */
+    public function scopeInGoodStanding(Builder $query): void
+    {
+        $query->where('status', MemberStatus::Active)
+            ->whereDoesntHave('billings', fn (Builder $billings) => $billings->beyondGracePeriod());
     }
 
     /**

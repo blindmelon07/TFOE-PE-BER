@@ -2,13 +2,14 @@ import { Head, Link } from '@inertiajs/react';
 import { Avatar } from '@/components/avatar';
 import { FilterBar } from '@/components/filter-bar';
 import { PlusIcon } from '@/components/icons';
-import { StatusBadge } from '@/components/ui/badge';
+import { Badge, StatusBadge } from '@/components/ui/badge';
 import { LinkButton } from '@/components/ui/button';
 import { Card, EmptyState, PageHeader } from '@/components/ui/card';
 import { Pagination, Table, Td, Th, Tr } from '@/components/ui/table';
 import { useCan } from '@/hooks/use-can';
 import { date } from '@/lib/format';
 import { create, show } from '@/routes/members';
+import { create as importMembers } from '@/routes/members/import';
 import type { Chapter, District, Member, Option, Paginated } from '@/types';
 
 type Props = {
@@ -36,9 +37,17 @@ export default function MembersIndex({
                 description="Search, filter, and manage the membership roster."
                 actions={
                     can('members.manage') && (
-                        <LinkButton href={create.url()}>
-                            <PlusIcon className="size-4" /> New member
-                        </LinkButton>
+                        <div className="flex gap-2">
+                            <LinkButton
+                                href={importMembers.url()}
+                                variant="outline"
+                            >
+                                Import
+                            </LinkButton>
+                            <LinkButton href={create.url()}>
+                                <PlusIcon className="size-4" /> New member
+                            </LinkButton>
+                        </div>
                     )
                 }
             />
@@ -74,6 +83,15 @@ export default function MembersIndex({
                             label: 'Status',
                             type: 'select',
                             options: statuses,
+                        },
+                        {
+                            name: 'standing',
+                            label: 'Standing',
+                            type: 'select',
+                            options: [
+                                { value: 'good', label: 'Good standing' },
+                                { value: 'delinquent', label: 'Delinquent' },
+                            ],
                         },
                         { name: 'batch', label: 'Batch', type: 'text' },
                     ]}
@@ -124,7 +142,16 @@ export default function MembersIndex({
                                     <Td>{member.batch_name ?? '—'}</Td>
                                     <Td>{date(member.initiated_at)}</Td>
                                     <Td>
-                                        <StatusBadge status={member.status} />
+                                        <div className="flex flex-wrap gap-1.5">
+                                            <StatusBadge
+                                                status={member.status}
+                                            />
+                                            {member.is_delinquent && (
+                                                <Badge tone="red">
+                                                    Delinquent
+                                                </Badge>
+                                            )}
+                                        </div>
                                     </Td>
                                 </Tr>
                             ))}

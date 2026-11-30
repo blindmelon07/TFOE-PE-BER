@@ -92,6 +92,32 @@ export type Member = MemberSummary & {
         last_login_at: string | null;
     } | null;
     officer_terms?: OfficerTerm[];
+    is_delinquent?: boolean;
+};
+
+export type MemberStatusChange = {
+    id: number;
+    member_id: number;
+    from_status: MemberStatus | null;
+    to_status: MemberStatus;
+    effective_on: string;
+    reason: string | null;
+    created_at: string;
+    changed_by?: { id: number; name: string } | null;
+};
+
+export type MemberStanding = {
+    in_good_standing: boolean;
+    delinquent_balance: number;
+    grace_days: number;
+};
+
+export type ImportRowIssue = { row: number; name: string; reason: string };
+
+export type ImportResult = {
+    created: number;
+    skipped: ImportRowIssue[];
+    failed: ImportRowIssue[];
 };
 
 export type OfficerTerm = {

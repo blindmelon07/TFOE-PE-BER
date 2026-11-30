@@ -93,7 +93,7 @@ class DocumentGenerator
 
         if ($type === DocumentType::GoodStanding && ! $member->isInGoodStanding()) {
             throw ValidationException::withMessages([
-                'type' => 'A good standing certificate can only be issued to active members with no outstanding balance.',
+                'type' => 'A good standing certificate can only be issued to active members with no dues overdue past the grace period.',
             ]);
         }
 

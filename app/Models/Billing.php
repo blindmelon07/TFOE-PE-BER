@@ -165,6 +165,24 @@ class Billing extends Model
     }
 
     /**
+     * Outstanding billings overdue by more than the good-standing grace period. Billings without a due date never qualify.
+     *
+     * @param  Builder<Billing>  $query
+     */
+    public function scopeBeyondGracePeriod(Builder $query): void
+    {
+        $query->outstanding()->whereNotNull('due_date')->where('due_date', '<', self::gracePeriodCutoff());
+    }
+
+    /**
+     * Billings due before this date are past the grace period.
+     */
+    public static function gracePeriodCutoff(): string
+    {
+        return now()->subDays((int) Setting::get('good_standing_grace_days'))->toDateString();
+    }
+
+    /**
      * @return BelongsTo<Member, $this>
      */
     public function member(): BelongsTo
