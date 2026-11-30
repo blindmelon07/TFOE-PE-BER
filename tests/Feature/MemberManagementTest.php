@@ -6,9 +6,11 @@ use App\Models\Billing;
 use App\Models\Chapter;
 use App\Models\Member;
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
+use App\Notifications\ResetPasswordNotification;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Notifications\SendQueuedNotifications;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 
 describe('store', function () {
@@ -104,7 +106,19 @@ describe('portal invitation', function () {
         $user = $member->fresh()->user;
         expect($user->email)->toBe('brod@example.com')
             ->and($user->hasRole(User::ROLE_MEMBER))->toBeTrue();
-        Notification::assertSentTo($user, ResetPassword::class);
+        Notification::assertSentTo($user, ResetPasswordNotification::class);
+    });
+
+    it('queues the set-password email so it is retried instead of failing the request', function () {
+        Queue::fake();
+        $member = Member::factory()->create(['email' => 'queued@example.com']);
+
+        $this->actingAs(staff())->post(route('members.account.store', $member))->assertSessionHasNoErrors();
+
+        Queue::assertPushed(
+            SendQueuedNotifications::class,
+            fn (SendQueuedNotifications $job): bool => $job->notification instanceof ResetPasswordNotification,
+        );
     });
 
     it('requires the member to have an email address', function () {

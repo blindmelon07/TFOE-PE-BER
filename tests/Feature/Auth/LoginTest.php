@@ -3,7 +3,7 @@
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\AuditLog;
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
+use App\Notifications\ResetPasswordNotification;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 
@@ -84,7 +84,7 @@ it('emails a reset link without revealing whether the email exists', function ()
     $this->post(route('password.email'), ['email' => $user->email])->assertSessionHasNoErrors();
     $this->post(route('password.email'), ['email' => 'nobody@example.com'])->assertSessionHasNoErrors();
 
-    Notification::assertSentTo($user, ResetPassword::class);
+    Notification::assertSentTo($user, ResetPasswordNotification::class);
 });
 
 it('sets a new password with a valid reset token', function () {
