@@ -195,6 +195,17 @@ export type Announcement = {
     creator?: { id: number; name: string } | null;
 };
 
+export type Celebration = {
+    date: string;
+    type: 'birthday' | 'anniversary';
+    years: number;
+    member: Pick<
+        MemberSummary,
+        'id' | 'member_no' | 'full_name' | 'first_name' | 'last_name' | 'photo_url'
+    > & { mobile: string | null };
+    chapter: string | null;
+};
+
 export type MemberStanding = {
     in_good_standing: boolean;
     delinquent_balance: number;

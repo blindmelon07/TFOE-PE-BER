@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\BillingController;
+use App\Http\Controllers\Admin\CelebrationController;
 use App\Http\Controllers\Admin\ChapterController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DistrictController;
@@ -87,6 +88,7 @@ Route::middleware('auth')->group(function () {
             Route::get('members', [MemberController::class, 'index'])->name('members.index');
             Route::get('transfers', [MemberTransferController::class, 'index'])->name('transfers.index');
             Route::get('meetings', [MeetingController::class, 'index'])->name('meetings.index');
+            Route::get('celebrations', [CelebrationController::class, 'index'])->name('celebrations.index');
             Route::get('announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
             Route::get('meetings/{meeting}', [MeetingController::class, 'show'])->name('meetings.show');
             Route::get('members/create', [MemberController::class, 'create'])->middleware('permission:members.manage')->name('members.create');

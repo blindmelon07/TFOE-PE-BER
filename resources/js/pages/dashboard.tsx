@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { AnnouncementItem } from '@/components/announcement-item';
 import { CollectionsChart } from '@/components/collections-chart';
+import { Badge } from '@/components/ui/badge';
 import { PlusIcon } from '@/components/icons';
 import { LinkButton } from '@/components/ui/button';
 import {
@@ -13,16 +14,18 @@ import {
     StatCard,
 } from '@/components/ui/card';
 import { useCan } from '@/hooks/use-can';
+import { celebrationLabel } from '@/lib/celebrations';
 import { datetime, money, number, titleCase } from '@/lib/format';
 import { index as announcementsIndex } from '@/routes/announcements';
 import { index as auditLogs } from '@/routes/audit-logs';
+import { index as celebrationsIndex } from '@/routes/celebrations';
 import { create as createMember } from '@/routes/members';
 import {
     create as recordPayment,
     index as payments,
     show as showPayment,
 } from '@/routes/payments';
-import type { Announcement, AuditEntry, Payment } from '@/types';
+import type { Announcement, AuditEntry, Celebration, Payment } from '@/types';
 
 type Props = {
     stats: {
@@ -37,6 +40,7 @@ type Props = {
     recentPayments: Payment[];
     recentActivity: AuditEntry[];
     announcements: Announcement[];
+    celebrations: Celebration[];
 };
 
 export default function Dashboard({
@@ -45,6 +49,7 @@ export default function Dashboard({
     recentPayments,
     recentActivity,
     announcements,
+    celebrations,
 }: Props) {
     const can = useCan();
 
@@ -196,6 +201,60 @@ export default function Dashboard({
                         )}
                     </Card>
                 </div>
+            )}
+
+            {celebrations.length > 0 && (
+                <Card className="mt-6">
+                    <CardHeader
+                        title="Upcoming birthdays & anniversaries"
+                        description="The next 30 days"
+                        actions={
+                            <Link
+                                href={celebrationsIndex.url()}
+                                className="text-sm font-medium text-brand-700 hover:underline dark:text-brand-300"
+                            >
+                                See all
+                            </Link>
+                        }
+                    />
+                    <ul className="divide-y divide-line">
+                        {celebrations.map((celebration) => (
+                            <li
+                                key={`${celebration.type}-${celebration.member.id}-${celebration.date}`}
+                                className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm"
+                            >
+                                <span className="min-w-0">
+                                    <span className="font-medium">
+                                        {celebration.member.full_name}
+                                    </span>
+                                    <span className="text-fg-subtle">
+                                        {' '}
+                                        · {celebration.chapter}
+                                    </span>
+                                </span>
+                                <span className="flex items-center gap-2">
+                                    <Badge
+                                        tone={
+                                            celebration.type === 'birthday'
+                                                ? 'amber'
+                                                : 'blue'
+                                        }
+                                    >
+                                        {celebrationLabel(celebration)}
+                                    </Badge>
+                                    <span className="text-xs text-fg-subtle tabular-nums">
+                                        {new Date(
+                                            `${celebration.date}T00:00:00`,
+                                        ).toLocaleDateString('en-PH', {
+                                            month: 'short',
+                                            day: 'numeric',
+                                        })}
+                                    </span>
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                </Card>
             )}
 
             {recentActivity.length > 0 && (
