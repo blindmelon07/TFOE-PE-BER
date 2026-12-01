@@ -2,9 +2,19 @@ import { Head, Link } from '@inertiajs/react';
 import { OrgLogo } from '@/components/org-logo';
 import { buttonClasses } from '@/components/ui/button';
 
-type ErrorStatus = 403 | 404 | 429 | 500 | 503;
+type ErrorStatus = 400 | 401 | 403 | 404 | 405 | 419 | 429 | 500 | 503;
 
 const messages: Record<ErrorStatus, { title: string; description: string }> = {
+    400: {
+        title: 'Bad request',
+        description:
+            "We couldn't understand that request. Go back and try again, or start over from the home page.",
+    },
+    401: {
+        title: 'Please sign in',
+        description:
+            'You need to sign in to view this page. Your session may have ended.',
+    },
     403: {
         title: 'Access denied',
         description:
@@ -14,6 +24,16 @@ const messages: Record<ErrorStatus, { title: string; description: string }> = {
         title: 'Page not found',
         description:
             "The page you're looking for doesn't exist, or it may have been moved or removed.",
+    },
+    405: {
+        title: "This link can't be opened directly",
+        description:
+            'This address only works from a button or form in the app. Go back to the page you came from and use it there.',
+    },
+    419: {
+        title: 'Page expired',
+        description:
+            'Your session expired because the page was open for a long time. Go back, refresh the page, and try again.',
     },
     429: {
         title: 'Too many requests',

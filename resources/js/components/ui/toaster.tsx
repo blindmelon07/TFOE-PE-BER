@@ -35,17 +35,31 @@ export function Toaster() {
     }, [flash]);
 
     useEffect(() => {
+        // A failed request shows a toast instead of Inertia's modal with the plain error page. In development,
+        // server errors still open the modal so the stack trace stays visible.
         return router.on('httpException', (event) => {
             const status = event.detail.response.status;
 
-            if (status === 403) {
+            if (status < 400 || (import.meta.env.DEV && status >= 500)) {
+                return;
+            }
+
+            event.preventDefault();
+
+            if (status === 401 || status === 419) {
+                push({ type: 'error', message: 'Your session expired. Please refresh the page and try again.' });
+            } else if (status === 403) {
                 push({ type: 'error', message: 'You do not have permission to do that.' });
-            } else if (status === 419) {
-                push({ type: 'error', message: 'Your session expired. Please refresh the page.' });
+            } else if (status === 404) {
+                push({ type: 'error', message: 'That record no longer exists. Refresh the page to see the latest.' });
+            } else if (status === 413) {
+                push({ type: 'error', message: 'The file is too large. Choose a smaller file.' });
             } else if (status === 429) {
                 push({ type: 'error', message: 'Too many attempts. Please wait a minute and try again.' });
             } else if (status >= 500) {
-                push({ type: 'error', message: 'Something went wrong. Please try again.' });
+                push({ type: 'error', message: 'Something went wrong on our end. Please try again in a moment.' });
+            } else {
+                push({ type: 'error', message: 'That request could not be completed. Please try again.' });
             }
         });
     }, []);
