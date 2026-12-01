@@ -26,7 +26,8 @@ class UserController extends Controller
             ->with(['roles:id,name', 'member:id,user_id,member_no', 'district:id,name', 'chapter:id,name'])
             ->when($request->string('search')->toString(), fn ($query, string $term) => $query->where(fn ($query) => $query
                 ->where('name', 'like', "%{$term}%")
-                ->orWhere('email', 'like', "%{$term}%")))
+                ->orWhere('email', 'like', "%{$term}%")
+                ->orWhere('username', 'like', "%{$term}%")))
             ->when($request->string('role')->toString(), fn ($query, string $role) => $query->role($role))
             ->when($request->string('level')->toString(), fn ($query, string $level) => $query->where('level', $level))
             ->orderBy('name')
@@ -36,6 +37,7 @@ class UserController extends Controller
             ->through(fn (User $user): array => [
                 'id' => $user->id,
                 'name' => $user->name,
+                'username' => $user->username,
                 'email' => $user->email,
                 'is_active' => $user->is_active,
                 'last_login_at' => $user->last_login_at?->toIso8601String(),
@@ -123,6 +125,12 @@ class UserController extends Controller
     public function sendResetLink(User $user): RedirectResponse
     {
         $this->authorize('users.manage');
+
+        if (blank($user->email)) {
+            $this->toast("{$user->name} has no email. Reset their password from their member page instead.", 'error');
+
+            return back();
+        }
 
         Password::sendResetLink(['email' => $user->email]);
 

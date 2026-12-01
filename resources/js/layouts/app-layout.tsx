@@ -38,6 +38,7 @@ import { index as feeTypes } from '@/routes/fee-types';
 import { index as meetings } from '@/routes/meetings';
 import { index as members } from '@/routes/members';
 import { index as payments } from '@/routes/payments';
+import { index as portalAccounts } from '@/routes/portal-accounts';
 import { dashboard as portalDashboard } from '@/routes/portal';
 import { edit as profileEdit } from '@/routes/profile';
 import { index as remittances } from '@/routes/remittances';
@@ -75,6 +76,12 @@ const groups: NavGroup[] = [
                 href: members.url(),
                 icon: UsersIcon,
                 permission: 'members.view',
+            },
+            {
+                label: 'Portal accounts',
+                href: portalAccounts.url(),
+                icon: KeyIcon,
+                permission: 'members.manage',
             },
             {
                 label: 'Announcements',
@@ -295,7 +302,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
     return (
         <div className="min-h-screen">
-            <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 bg-brand-950 lg:block">
+            <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 bg-brand-950 lg:block print:hidden">
                 {sidebar}
             </aside>
 
@@ -311,8 +318,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 </div>
             )}
 
-            <div className="lg:pl-64">
-                <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-line bg-surface/90 px-4 backdrop-blur lg:hidden">
+            <div className="lg:pl-64 print:pl-0">
+                <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-line bg-surface/90 px-4 backdrop-blur lg:hidden print:hidden">
                     <button
                         type="button"
                         className="rounded-md p-1.5 text-fg-muted hover:bg-surface-muted"

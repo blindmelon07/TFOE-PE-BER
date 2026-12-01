@@ -22,9 +22,11 @@ use Spatie\Permission\Traits\HasRoles;
 /**
  * @property int $id
  * @property string $name
- * @property string $email
+ * @property string|null $username
+ * @property string|null $email
  * @property Carbon|null $email_verified_at
  * @property string $password
+ * @property bool $must_change_password
  * @property bool $is_active
  * @property JurisdictionLevel|null $level
  * @property int|null $district_id
@@ -37,7 +39,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property-read District|null $district
  * @property-read Chapter|null $chapter
  */
-#[Fillable(['name', 'email', 'password', 'is_active', 'level', 'district_id', 'chapter_id'])]
+#[Fillable(['name', 'username', 'email', 'password', 'is_active', 'level', 'district_id', 'chapter_id'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -95,6 +97,7 @@ class User extends Authenticatable
             'last_login_at' => 'datetime',
             'is_active' => 'boolean',
             'password' => 'hashed',
+            'must_change_password' => 'boolean',
             'level' => JurisdictionLevel::class,
         ];
     }
@@ -135,6 +138,14 @@ class User extends Authenticatable
     public function sendPasswordResetNotification($token): void
     {
         $this->notify(new ResetPasswordNotification($token));
+    }
+
+    /**
+     * How the user signs in, for messages and audit entries: the email, or the username when there is no email.
+     */
+    public function loginName(): string
+    {
+        return $this->email ?? $this->username ?? "user #{$this->id}";
     }
 
     public function isStaff(): bool

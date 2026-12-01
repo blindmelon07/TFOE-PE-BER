@@ -12,7 +12,8 @@ export default function Login() {
                 Welcome back
             </h1>
             <p className="mt-1 text-sm text-fg-muted">
-                Sign in with the email registered with the organization.
+                Sign in with your username or the email registered with the
+                organization.
             </p>
 
             <Form
@@ -23,19 +24,21 @@ export default function Login() {
                 {({ errors, processing }) => (
                     <>
                         <Field
-                            label="Email"
-                            htmlFor="email"
-                            error={errors.email}
+                            label="Username or email"
+                            htmlFor="login"
+                            error={errors.login}
                         >
                             <Input
-                                id="email"
-                                name="email"
-                                type="email"
-                                autoComplete="email"
+                                id="login"
+                                name="login"
+                                type="text"
+                                autoComplete="username"
+                                autoCapitalize="none"
+                                spellCheck={false}
                                 required
                                 autoFocus
                                 aria-invalid={
-                                    Boolean(errors.email) || undefined
+                                    Boolean(errors.login) || undefined
                                 }
                             />
                         </Field>
@@ -76,7 +79,7 @@ export default function Login() {
             </Form>
 
             <p className="mt-8 text-center text-xs text-fg-subtle">
-                Members receive their portal invitation by email from the club
+                Members get their username and starting password from their club
                 secretary.
             </p>
         </>

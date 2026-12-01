@@ -87,8 +87,10 @@ export type Member = MemberSummary & {
     sponsor?: MemberSummary | null;
     user?: {
         id: number;
-        email: string;
+        username: string | null;
+        email: string | null;
         is_active: boolean;
+        must_change_password: boolean;
         last_login_at: string | null;
     } | null;
     officer_terms?: OfficerTerm[];
@@ -150,7 +152,12 @@ export type Meeting = {
 export type RollEntry = {
     member: Pick<
         MemberSummary,
-        'id' | 'member_no' | 'first_name' | 'last_name' | 'full_name' | 'photo_url'
+        | 'id'
+        | 'member_no'
+        | 'first_name'
+        | 'last_name'
+        | 'full_name'
+        | 'photo_url'
     >;
     chapter: string | null;
     status: AttendanceStatus | null;
@@ -201,7 +208,12 @@ export type Celebration = {
     years: number;
     member: Pick<
         MemberSummary,
-        'id' | 'member_no' | 'full_name' | 'first_name' | 'last_name' | 'photo_url'
+        | 'id'
+        | 'member_no'
+        | 'full_name'
+        | 'first_name'
+        | 'last_name'
+        | 'photo_url'
     > & { mobile: string | null };
     chapter: string | null;
 };

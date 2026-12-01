@@ -47,7 +47,7 @@ class HandleInertiaRequests extends Middleware
                 'logo_url' => Setting::logoUrl(),
             ],
             'auth' => [
-                'user' => $user?->only(['id', 'name', 'email']),
+                'user' => $user?->only(['id', 'name', 'username', 'email']),
                 'roles' => $user ? $user->getRoleNames()->values()->all() : [],
                 'permissions' => $user ? $user->effectivePermissions() : [],
                 'is_staff' => $user?->isStaff() ?? false,

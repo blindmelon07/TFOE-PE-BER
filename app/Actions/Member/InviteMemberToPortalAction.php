@@ -40,6 +40,14 @@ class InviteMemberToPortalAction
                 'is_active' => true,
             ]);
 
+            if (blank($user->email)) {
+                if (User::query()->where('email', $member->email)->exists()) {
+                    throw ValidationException::withMessages(['email' => 'This email is already used by another account.']);
+                }
+
+                $user->update(['email' => $member->email]);
+            }
+
             if (! $user->hasRole(User::ROLE_MEMBER) && ! $user->isStaff()) {
                 $user->assignRole(User::ROLE_MEMBER);
             }

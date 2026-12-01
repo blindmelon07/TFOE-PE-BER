@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Member\CreateMemberAccountAction;
 use App\Actions\Member\SaveMemberAction;
 use App\Enums\CivilStatus;
 use App\Enums\DocumentType;
@@ -18,6 +19,7 @@ use App\Models\Member;
 use App\Models\MemberTransfer;
 use App\Models\Setting;
 use App\Services\DuplicateMemberFinder;
+use App\Services\MemberCredentials;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -77,9 +79,9 @@ class MemberController extends Controller
         return to_route('members.show', $member);
     }
 
-    public function show(Request $request, Member $member): Response
+    public function show(Request $request, Member $member, MemberCredentials $credentials): Response
     {
-        $member->load(['chapter:id,name', 'sponsor:id,member_no,first_name,last_name', 'user:id,email,is_active,last_login_at']);
+        $member->load(['chapter:id,name', 'sponsor:id,member_no,first_name,last_name', 'user:id,username,email,is_active,must_change_password,last_login_at']);
 
         return Inertia::render('members/show', [
             'member' => $member,
@@ -102,6 +104,10 @@ class MemberController extends Controller
                 ->latest()
                 ->orderByDesc('id')
                 ->get(),
+            'suggestedUsername' => $member->user_id === null && $request->user()?->can('members.manage')
+                ? $credentials->suggestUsername($member)
+                : null,
+            'canHaveAccount' => ! in_array($member->status, CreateMemberAccountAction::STATUSES_WITHOUT_ACCOUNTS, true),
             'canTransfer' => $request->user()?->can('request', [MemberTransfer::class, $member]) ?? false,
             'transferIsImmediate' => $request->user()?->isAdmin() ?? false,
             'transferClubs' => Chapter::query()
