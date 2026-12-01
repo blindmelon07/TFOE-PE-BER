@@ -560,8 +560,34 @@ function ProfileTab({ member }: { member: Member }) {
                                     </span>
                                 ),
                             },
+                            {
+                                label: 'National I.D. No.',
+                                value: member.national_id_no ? (
+                                    <span className="font-mono">
+                                        {member.national_id_no}
+                                    </span>
+                                ) : (
+                                    '—'
+                                ),
+                            },
                             { label: 'Club', value: member.chapter?.name },
                             { label: 'Batch', value: member.batch_name ?? '—' },
+                            {
+                                label: 'Other positions',
+                                value: member.other_positions ?? '—',
+                            },
+                            {
+                                label: 'Signature',
+                                value: member.signature_url ? (
+                                    <img
+                                        src={member.signature_url}
+                                        alt={`Signature of ${member.full_name}`}
+                                        className="h-12 w-auto rounded border border-line bg-white p-1"
+                                    />
+                                ) : (
+                                    'Not uploaded'
+                                ),
+                            },
                             {
                                 label: 'Inducted',
                                 value: date(member.initiated_at),

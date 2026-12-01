@@ -30,6 +30,7 @@ class MemberRequest extends FormRequest
 
         return [
             'member_no' => ['nullable', 'string', 'max:30', Rule::unique('members', 'member_no')->ignore($member)],
+            'national_id_no' => ['nullable', 'string', 'max:30'],
             // Moving an existing member to another club goes through a transfer, so the club is fixed on edit.
             'chapter_id' => $member
                 ? ['sometimes', 'integer', Rule::in([$member->chapter_id])]
@@ -41,6 +42,7 @@ class MemberRequest extends FormRequest
             'suffix' => ['nullable', 'string', 'max:20'],
             'alias' => ['nullable', 'string', 'max:100'],
             'batch_name' => ['nullable', 'string', 'max:100'],
+            'other_positions' => ['nullable', 'string', 'max:255'],
             'birthdate' => ['nullable', 'date', 'before:today'],
             'gender' => ['nullable', Rule::enum(Gender::class)],
             'civil_status' => ['nullable', Rule::enum(CivilStatus::class)],
@@ -52,6 +54,7 @@ class MemberRequest extends FormRequest
             'status_effective_on' => ['nullable', 'date', 'before_or_equal:today'],
             'status_reason' => ['nullable', 'string', 'max:255'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'signature' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:1024'],
             'confirmed_not_duplicate' => ['nullable', 'boolean'],
         ];
     }
@@ -63,6 +66,7 @@ class MemberRequest extends FormRequest
     {
         return [
             'initiated_at' => 'date inducted',
+            'national_id_no' => 'national I.D. No.',
             'status_effective_on' => 'effective date',
             'status_reason' => 'reason',
         ];

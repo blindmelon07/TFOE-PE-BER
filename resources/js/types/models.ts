@@ -74,6 +74,9 @@ export type Member = MemberSummary & {
     sponsor_id: number | null;
     alias: string | null;
     batch_name: string | null;
+    national_id_no: string | null;
+    other_positions: string | null;
+    signature_url?: string | null;
     birthdate: string | null;
     gender: string | null;
     civil_status: string | null;
