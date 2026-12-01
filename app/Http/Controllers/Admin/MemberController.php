@@ -7,14 +7,17 @@ use App\Actions\Member\SaveMemberAction;
 use App\Enums\CivilStatus;
 use App\Enums\DocumentType;
 use App\Enums\Gender;
+use App\Enums\InductionStep;
 use App\Enums\MemberStatus;
 use App\Enums\OfficerPosition;
 use App\Enums\PaymentMethod;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MemberRequest;
+use App\Models\ApplicantStep;
 use App\Models\AuditLog;
 use App\Models\Chapter;
 use App\Models\District;
+use App\Models\LetterOfIntent;
 use App\Models\Member;
 use App\Models\MemberTransfer;
 use App\Models\Setting;
@@ -121,6 +124,18 @@ class MemberController extends Controller
             'payments' => $member->payments()->latest()->orderByDesc('id')->limit(100)->get(),
             'documents' => $member->documents()->latest('issued_at')->orderByDesc('id')->get(),
             'officerTerms' => $member->officerTerms()->with('chapter:id,name')->orderByDesc('term_start')->get(),
+            'applicantSteps' => $member->applicantSteps()->with('letterOfIntent:id,type')->get()
+                ->sortBy(fn (ApplicantStep $step): int => array_search($step->step, InductionStep::cases(), true))
+                ->values()
+                ->map(fn (ApplicantStep $step): array => [
+                    'id' => $step->id,
+                    'step' => $step->step->value,
+                    'label' => $step->step->label(),
+                    'completed_on' => $step->completed_on->toDateString(),
+                    'letter_id' => $step->letter_of_intent_id,
+                ]),
+            'inductionSteps' => InductionStep::options(),
+            'canManageApplicant' => $request->user()?->can('manageApplicant', [LetterOfIntent::class, $member]) ?? false,
             'auditLogs' => Inertia::defer(fn () => AuditLog::query()
                 ->with('user:id,name')
                 ->where('auditable_type', $member->getMorphClass())

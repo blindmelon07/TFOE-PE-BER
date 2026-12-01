@@ -164,6 +164,16 @@ class Member extends Model
     }
 
     /**
+     * Steps of the (5) I's the member completed as an applicant.
+     *
+     * @return HasMany<ApplicantStep, $this>
+     */
+    public function applicantSteps(): HasMany
+    {
+        return $this->hasMany(ApplicantStep::class);
+    }
+
+    /**
      * @return HasMany<OfficerTerm, $this>
      */
     public function officerTerms(): HasMany

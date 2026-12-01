@@ -123,6 +123,11 @@ export default function OrganizationSettings({
                                         { hint: 'Approves membership applications' },
                                     )}
                                     {text(
+                                        'secretary_general_name',
+                                        'Secretary General',
+                                        { hint: 'Letters of intent go through this office' },
+                                    )}
+                                    {text(
                                         'peil_director_name',
                                         'PEIL Executive Director',
                                         { hint: 'Endorses membership applications' },

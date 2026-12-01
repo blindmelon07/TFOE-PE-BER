@@ -45,6 +45,7 @@ class Setting extends Model
         'secretary_name' => '',
         'treasurer_name' => '',
         'national_president_name' => '',
+        'secretary_general_name' => '',
         'peil_director_name' => '',
         'id_card_validity_years' => '1',
         'good_standing_grace_days' => '30',

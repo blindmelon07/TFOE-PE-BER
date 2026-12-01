@@ -17,11 +17,19 @@ import { Field, Input, Select } from '@/components/ui/form';
 import { Modal } from '@/components/ui/modal';
 import { Table, Td, Th, Tr } from '@/components/ui/table';
 import { useCan } from '@/hooks/use-can';
-import { date, datetime, displayValue, money, titleCase } from '@/lib/format';
+import {
+    date,
+    datetime,
+    displayValue,
+    money,
+    titleCase,
+    today,
+} from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { store as storeBilling } from '@/routes/billings';
 import { member as remindMember } from '@/routes/billings/reminders';
 import { download, store as issueDocument } from '@/routes/documents';
+import { show as showLetter } from '@/routes/letters';
 import { show as showMeeting } from '@/routes/meetings';
 import { destroy, edit, show } from '@/routes/members';
 import {
@@ -29,6 +37,10 @@ import {
     store as requestTransfer,
 } from '@/routes/transfers';
 import { store as inviteToPortal } from '@/routes/members/account';
+import {
+    destroy as destroyApplicantStep,
+    store as storeApplicantStep,
+} from '@/routes/members/applicant-steps';
 import {
     download as downloadApplication,
     edit as editApplication,
@@ -81,10 +93,20 @@ type Props = {
     chapters: Chapter[];
     positions: Option[];
     documentTypes: Option[];
+    applicantSteps: {
+        id: number;
+        step: string;
+        label: string;
+        completed_on: string;
+        letter_id: number | null;
+    }[];
+    inductionSteps: Option[];
+    canManageApplicant: boolean;
 };
 
 const tabs = [
     'Profile',
+    "5 I's",
     'Billings',
     'Payments',
     'Documents',
@@ -331,6 +353,7 @@ export default function MemberShow(props: Props) {
             </div>
 
             {tab === 'Profile' && <ProfileTab member={member} />}
+            {tab === "5 I's" && <ApplicantStepsTab {...props} />}
             {tab === 'Billings' && <BillingsTab {...props} />}
             {tab === 'Payments' && <PaymentsTab payments={props.payments} />}
             {tab === 'Documents' && (
@@ -638,6 +661,127 @@ function ProfileTab({ member }: { member: Member }) {
                 </CardBody>
             </Card>
         </div>
+    );
+}
+
+function ApplicantStepsTab({
+    member,
+    applicantSteps,
+    inductionSteps,
+    canManageApplicant,
+}: Props) {
+    const done = new Map(applicantSteps.map((step) => [step.step, step]));
+    const remaining = inductionSteps.filter(
+        (option) => !done.has(String(option.value)),
+    );
+
+    const remove = (id: number) => {
+        if (confirm('Remove this step from the applicant’s record?')) {
+            router.delete(
+                destroyApplicantStep.url({ member: member.id, step: id }),
+                { preserveScroll: true },
+            );
+        }
+    };
+
+    return (
+        <Card>
+            <CardHeader
+                title="(5) I's of becoming an Eagle"
+                description="Steps are recorded here one at a time, or for every applicant at once from a Letter of Intent. Completing the Induction makes the applicant an active member."
+            />
+            <CardBody className="flex flex-col gap-6">
+                <ol className="flex flex-col gap-2">
+                    {inductionSteps.map((option) => {
+                        const step = done.get(String(option.value));
+
+                        return (
+                            <li
+                                key={option.value}
+                                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line px-4 py-2.5"
+                            >
+                                <span className="font-medium">
+                                    {option.label}
+                                </span>
+                                <span className="flex items-center gap-2 text-sm">
+                                    {step ? (
+                                        <>
+                                            <Badge tone="green">
+                                                Done {date(step.completed_on)}
+                                            </Badge>
+                                            {step.letter_id && (
+                                                <Link
+                                                    href={showLetter.url(
+                                                        step.letter_id,
+                                                    )}
+                                                    className="text-brand-700 hover:underline dark:text-brand-300"
+                                                >
+                                                    Letter
+                                                </Link>
+                                            )}
+                                            {canManageApplicant && (
+                                                <Button
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    onClick={() =>
+                                                        remove(step.id)
+                                                    }
+                                                >
+                                                    Remove
+                                                </Button>
+                                            )}
+                                        </>
+                                    ) : (
+                                        <Badge>Not yet</Badge>
+                                    )}
+                                </span>
+                            </li>
+                        );
+                    })}
+                </ol>
+
+                {canManageApplicant && remaining.length > 0 && (
+                    <Form
+                        {...storeApplicantStep.form(member.id)}
+                        options={{ preserveScroll: true }}
+                        resetOnSuccess
+                        className="grid gap-4 border-t border-line pt-5 sm:grid-cols-[1fr_auto_auto] sm:items-end"
+                    >
+                        {({ errors, processing }) => (
+                            <>
+                                <Field
+                                    label="Record a step"
+                                    htmlFor="step"
+                                    error={errors.step}
+                                >
+                                    <Select
+                                        id="step"
+                                        name="step"
+                                        options={remaining}
+                                    />
+                                </Field>
+                                <Field
+                                    label="Date done"
+                                    htmlFor="completed_on"
+                                    error={errors.completed_on}
+                                >
+                                    <Input
+                                        id="completed_on"
+                                        name="completed_on"
+                                        type="date"
+                                        max={today()}
+                                        defaultValue={today()}
+                                    />
+                                </Field>
+                                <Button type="submit" loading={processing}>
+                                    Record
+                                </Button>
+                            </>
+                        )}
+                    </Form>
+                )}
+            </CardBody>
+        </Card>
     );
 }
 

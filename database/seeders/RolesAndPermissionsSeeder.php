@@ -19,6 +19,7 @@ class RolesAndPermissionsSeeder extends Seeder
         'dashboard.view',
         'members.view',
         'members.manage',
+        'applicants.manage',
         'meetings.manage',
         'announcements.manage',
         'chapters.manage',
@@ -52,7 +53,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'documents.view', 'documents.issue', 'reports.view', 'reports.financial', 'audit.view',
         ],
         User::ROLE_SECRETARY => [
-            'dashboard.view', 'members.view', 'members.manage', 'meetings.manage', 'announcements.manage', 'chapters.manage', 'officers.manage', 'billings.view',
+            'dashboard.view', 'members.view', 'members.manage', 'applicants.manage', 'meetings.manage', 'announcements.manage', 'chapters.manage', 'officers.manage', 'billings.view',
             'documents.view', 'documents.issue', 'documents.revoke', 'reports.view',
         ],
         User::ROLE_TREASURER => [

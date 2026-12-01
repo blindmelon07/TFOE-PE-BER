@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AnnouncementController;
+use App\Http\Controllers\Admin\ApplicantStepController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\BillingController;
 use App\Http\Controllers\Admin\BillingReminderController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DistrictController;
 use App\Http\Controllers\Admin\DocumentController;
 use App\Http\Controllers\Admin\FeeTypeController;
+use App\Http\Controllers\Admin\LetterOfIntentController;
 use App\Http\Controllers\Admin\MeetingAttendanceController;
 use App\Http\Controllers\Admin\MeetingController;
 use App\Http\Controllers\Admin\MemberAccountController;
@@ -107,6 +109,20 @@ Route::middleware('auth')->group(function () {
             Route::get('members/{member}/edit', [MemberController::class, 'edit'])->middleware('permission:members.manage')->name('members.edit');
             Route::get('members/{member}/application', [MemberApplicationController::class, 'edit'])->middleware('permission:members.manage')->name('members.application.edit');
             Route::get('members/{member}/application/form', [MemberApplicationController::class, 'download'])->middleware('throttle:exports')->name('members.application.download');
+            Route::get('letters', [LetterOfIntentController::class, 'index'])->name('letters.index');
+            Route::get('letters/create', [LetterOfIntentController::class, 'create'])->middleware('permission:applicants.manage')->name('letters.create');
+            Route::get('letters/{letter}', [LetterOfIntentController::class, 'show'])->name('letters.show');
+            Route::get('letters/{letter}/edit', [LetterOfIntentController::class, 'edit'])->middleware('permission:applicants.manage')->name('letters.edit');
+            Route::get('letters/{letter}/download/{format}', [LetterOfIntentController::class, 'download'])->whereIn('format', ['pdf', 'docx'])->middleware('throttle:exports')->name('letters.download');
+        });
+
+        Route::middleware('permission:applicants.manage')->group(function () {
+            Route::post('letters', [LetterOfIntentController::class, 'store'])->name('letters.store');
+            Route::put('letters/{letter}', [LetterOfIntentController::class, 'update'])->name('letters.update');
+            Route::delete('letters/{letter}', [LetterOfIntentController::class, 'destroy'])->name('letters.destroy');
+            Route::post('letters/{letter}/complete', [LetterOfIntentController::class, 'complete'])->name('letters.complete');
+            Route::post('members/{member}/applicant-steps', [ApplicantStepController::class, 'store'])->name('members.applicant-steps.store');
+            Route::delete('members/{member}/applicant-steps/{step}', [ApplicantStepController::class, 'destroy'])->name('members.applicant-steps.destroy');
         });
 
         Route::middleware('permission:announcements.manage')->group(function () {

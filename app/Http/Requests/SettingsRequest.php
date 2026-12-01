@@ -29,6 +29,7 @@ class SettingsRequest extends FormRequest
             'secretary_name' => ['nullable', 'string', 'max:150'],
             'treasurer_name' => ['nullable', 'string', 'max:150'],
             'national_president_name' => ['nullable', 'string', 'max:150'],
+            'secretary_general_name' => ['nullable', 'string', 'max:150'],
             'peil_director_name' => ['nullable', 'string', 'max:150'],
             'id_card_validity_years' => ['required', 'integer', 'min:1', 'max:10'],
             'good_standing_grace_days' => ['required', 'integer', 'min:0', 'max:365'],

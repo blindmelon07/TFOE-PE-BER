@@ -35,6 +35,7 @@ import { index as chapters } from '@/routes/chapters';
 import { index as districts } from '@/routes/districts';
 import { index as documents } from '@/routes/documents';
 import { index as feeTypes } from '@/routes/fee-types';
+import { index as letters } from '@/routes/letters';
 import { index as meetings } from '@/routes/meetings';
 import { index as members } from '@/routes/members';
 import { index as payments } from '@/routes/payments';
@@ -82,6 +83,12 @@ const groups: NavGroup[] = [
                 href: portalAccounts.url(),
                 icon: KeyIcon,
                 permission: 'members.manage',
+            },
+            {
+                label: 'Letters of Intent',
+                href: letters.url(),
+                icon: FileIcon,
+                permission: 'members.view',
             },
             {
                 label: 'Announcements',
