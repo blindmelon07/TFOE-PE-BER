@@ -37,7 +37,10 @@ class UserRequest extends FormRequest
 
         return [
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user)],
+            'email' => [
+                Rule::requiredIf(blank($user?->username)),
+                'nullable', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user),
+            ],
             'role' => ['required', Rule::in([...User::STAFF_ROLES, User::ROLE_MEMBER])],
             'is_active' => ['boolean'],
             'level' => [Rule::requiredIf($this->isOfficerRole()), 'nullable', Rule::enum(JurisdictionLevel::class)],

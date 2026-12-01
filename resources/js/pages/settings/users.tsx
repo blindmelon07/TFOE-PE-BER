@@ -15,7 +15,8 @@ import type { Chapter, District, Option, Paginated } from '@/types';
 type UserRow = {
     id: number;
     name: string;
-    email: string;
+    username: string | null;
+    email: string | null;
     is_active: boolean;
     last_login_at: string | null;
     role: string | null;
@@ -97,7 +98,7 @@ export default function Users({
                                 <Td>
                                     <p className="font-medium">{user.name}</p>
                                     <p className="text-xs text-fg-subtle">
-                                        {user.email}
+                                        {user.email ?? user.username}
                                         {user.member_no &&
                                             ` · ${user.member_no}`}
                                     </p>
@@ -201,14 +202,19 @@ export default function Users({
                                 label="Email"
                                 htmlFor="email"
                                 error={errors.email}
-                                required
+                                required={!current?.username}
                             >
                                 <Input
                                     id="email"
                                     name="email"
                                     type="email"
-                                    defaultValue={current?.email}
-                                    required
+                                    defaultValue={current?.email ?? ''}
+                                    required={!current?.username}
+                                    placeholder={
+                                        current?.username
+                                            ? `Optional · signs in as ${current.username}`
+                                            : undefined
+                                    }
                                 />
                             </Field>
                             <AssignmentFields

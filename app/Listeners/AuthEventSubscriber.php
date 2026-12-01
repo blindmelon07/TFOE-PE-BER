@@ -26,7 +26,7 @@ class AuthEventSubscriber
 
         $event->user->forceFill(['last_login_at' => now()])->saveQuietly();
 
-        $this->audit->log('login', $event->user, "{$event->user->email} signed in", userId: $event->user->id);
+        $this->audit->log('login', $event->user, "{$event->user->loginName()} signed in", userId: $event->user->id);
     }
 
     public function handleLogout(Logout $event): void
@@ -35,19 +35,19 @@ class AuthEventSubscriber
             return;
         }
 
-        $this->audit->log('logout', $event->user, "{$event->user->email} signed out", userId: $event->user->id);
+        $this->audit->log('logout', $event->user, "{$event->user->loginName()} signed out", userId: $event->user->id);
     }
 
     public function handleFailed(Failed $event): void
     {
-        $email = (string) ($event->credentials['email'] ?? 'unknown');
+        $email = (string) ($event->credentials['email'] ?? $event->credentials['username'] ?? 'unknown');
 
         $this->audit->log('login_failed', $event->user instanceof User ? $event->user : null, "Failed sign-in attempt for {$email}");
     }
 
     public function handleLockout(Lockout $event): void
     {
-        $email = (string) $event->request->input('email', 'unknown');
+        $email = (string) $event->request->input('login', 'unknown');
 
         $this->audit->log('login_lockout', null, "Too many sign-in attempts for {$email}");
     }
@@ -58,7 +58,7 @@ class AuthEventSubscriber
             return;
         }
 
-        $this->audit->log('password_reset', $event->user, "{$event->user->email} reset their password", userId: $event->user->id);
+        $this->audit->log('password_reset', $event->user, "{$event->user->loginName()} reset their password", userId: $event->user->id);
     }
 
     /**

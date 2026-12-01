@@ -16,14 +16,17 @@ use App\Http\Controllers\Admin\MemberAccountController;
 use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Admin\MemberDuplicateController;
 use App\Http\Controllers\Admin\MemberImportController;
+use App\Http\Controllers\Admin\MemberPortalAccountController;
 use App\Http\Controllers\Admin\MemberSearchController;
 use App\Http\Controllers\Admin\MemberTransferController;
 use App\Http\Controllers\Admin\OfficerTermController;
 use App\Http\Controllers\Admin\PaymentController;
+use App\Http\Controllers\Admin\PortalAccountController;
 use App\Http\Controllers\Admin\RemittanceController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Auth\ChangePasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
@@ -67,6 +70,9 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
+
+    Route::get('account/new-password', [ChangePasswordController::class, 'edit'])->name('password.change');
+    Route::put('account/new-password', [ChangePasswordController::class, 'update'])->middleware('throttle:sensitive')->name('password.change.update');
 
     Route::get('account', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('account', [ProfileController::class, 'update'])->name('profile.update');
@@ -123,6 +129,10 @@ Route::middleware('auth')->group(function () {
             Route::put('members/{member}', [MemberController::class, 'update'])->name('members.update');
             Route::delete('members/{member}', [MemberController::class, 'destroy'])->name('members.destroy');
             Route::post('members/{member}/account', [MemberAccountController::class, 'store'])->name('members.account.store');
+            Route::post('members/{member}/portal-account', [MemberPortalAccountController::class, 'store'])->name('members.portal-account.store');
+            Route::post('members/{member}/portal-account/reset-password', [MemberPortalAccountController::class, 'resetPassword'])->middleware('throttle:sensitive')->name('members.portal-account.reset-password');
+            Route::get('portal-accounts', [PortalAccountController::class, 'index'])->name('portal-accounts.index');
+            Route::post('portal-accounts', [PortalAccountController::class, 'store'])->middleware('throttle:10,1')->name('portal-accounts.store');
         });
 
         Route::middleware('permission:officers.manage')->group(function () {

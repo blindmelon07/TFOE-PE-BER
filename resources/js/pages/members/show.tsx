@@ -30,6 +30,10 @@ import {
 } from '@/routes/transfers';
 import { store as inviteToPortal } from '@/routes/members/account';
 import {
+    resetPassword as resetPortalPassword,
+    store as createPortalAccount,
+} from '@/routes/members/portal-account';
+import {
     destroy as destroyTerm,
     store as storeTerm,
 } from '@/routes/officer-terms';
@@ -61,6 +65,8 @@ type Props = {
     statusChanges: MemberStatusChange[];
     transfers: MemberTransfer[];
     canTransfer: boolean;
+    suggestedUsername: string | null;
+    canHaveAccount: boolean;
     transferIsImmediate: boolean;
     transferClubs: Pick<Chapter, 'id' | 'name'>[];
     billings: Billing[];
@@ -91,6 +97,7 @@ export default function MemberShow(props: Props) {
     const [tab, setTab] = useState<Tab>('Profile');
     const [issueOpen, setIssueOpen] = useState(false);
     const [transferOpen, setTransferOpen] = useState(false);
+    const [accountOpen, setAccountOpen] = useState(false);
     const pendingTransfer = props.transfers.find(
         (transfer) => transfer.status === 'pending',
     );
@@ -131,7 +138,11 @@ export default function MemberShow(props: Props) {
                                     <Badge tone="red">Delinquent</Badge>
                                 )
                             )}
-                            {member.user ? (
+                            {member.user?.must_change_password ? (
+                                <Badge tone="amber">
+                                    Waiting for first sign-in
+                                </Badge>
+                            ) : member.user ? (
                                 <Badge tone="blue">Portal access</Badge>
                             ) : (
                                 <Badge>No portal account</Badge>
@@ -204,6 +215,38 @@ export default function MemberShow(props: Props) {
                             onClick={() => setTransferOpen(true)}
                         >
                             Transfer
+                        </Button>
+                    )}
+                    {can('members.manage') &&
+                        !member.user &&
+                        props.canHaveAccount && (
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setAccountOpen(true)}
+                            >
+                                Create portal account
+                            </Button>
+                        )}
+                    {can('members.manage') && member.user && (
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                                if (
+                                    confirm(
+                                        `Reset ${member.full_name}'s password to the starting password? They will have to choose a new one when they sign in.`,
+                                    )
+                                ) {
+                                    router.post(
+                                        resetPortalPassword.url(member.id),
+                                        {},
+                                        { preserveScroll: true },
+                                    );
+                                }
+                            }}
+                        >
+                            Reset portal password
                         </Button>
                     )}
                     {can('members.manage') && member.email && (
@@ -283,6 +326,60 @@ export default function MemberShow(props: Props) {
                 </>
             )}
             {tab === 'History' && <HistoryTab auditLogs={props.auditLogs} />}
+
+            <Modal
+                open={accountOpen}
+                onClose={() => setAccountOpen(false)}
+                title="Create portal account"
+                description={member.full_name}
+                size="sm"
+            >
+                <Form
+                    {...createPortalAccount.form(member.id)}
+                    options={{ preserveScroll: true }}
+                    onSuccess={() => setAccountOpen(false)}
+                >
+                    {({ errors, processing }) => (
+                        <div className="flex flex-col gap-4">
+                            <Field
+                                label="Username"
+                                htmlFor="portal_username"
+                                error={errors.username}
+                                required
+                            >
+                                <Input
+                                    id="portal_username"
+                                    name="username"
+                                    defaultValue={props.suggestedUsername ?? ''}
+                                    maxLength={50}
+                                    autoCapitalize="none"
+                                    spellCheck={false}
+                                    required
+                                />
+                            </Field>
+                            <p className="text-xs text-fg-subtle">
+                                The starting password is the first letter of the
+                                first name plus the last name, in lowercase
+                                (e.g.{' '}
+                                <span className="font-mono">mabaluado</span>
+                                ). The member must choose a new password the
+                                first time they sign in.
+                            </p>
+                            <div className="flex justify-end gap-2">
+                                <Button
+                                    variant="ghost"
+                                    onClick={() => setAccountOpen(false)}
+                                >
+                                    Cancel
+                                </Button>
+                                <Button type="submit" loading={processing}>
+                                    Create account
+                                </Button>
+                            </div>
+                        </div>
+                    )}
+                </Form>
+            </Modal>
 
             <Modal
                 open={transferOpen}
@@ -486,8 +583,8 @@ function ProfileTab({ member }: { member: Member }) {
                             {
                                 label: 'Portal account',
                                 value: member.user
-                                    ? `${member.user.email} · last sign-in ${datetime(member.user.last_login_at)}`
-                                    : 'Not invited',
+                                    ? `${member.user.username ?? member.user.email}${member.user.username && member.user.email ? ` · ${member.user.email}` : ''} · last sign-in ${datetime(member.user.last_login_at)}`
+                                    : 'No account yet',
                             },
                         ]}
                     />

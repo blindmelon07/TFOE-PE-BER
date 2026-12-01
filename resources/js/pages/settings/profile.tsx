@@ -10,7 +10,12 @@ export default function Profile() {
     return (
         <>
             <Head title="My account" />
-            <PageHeader title="My account" description={auth.user?.email} />
+            <PageHeader
+                title="My account"
+                description={
+                    auth.user?.email ?? auth.user?.username ?? undefined
+                }
+            />
 
             <div className="grid max-w-3xl gap-6">
                 <Card>
