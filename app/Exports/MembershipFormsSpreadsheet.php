@@ -34,10 +34,19 @@ class MembershipFormsSpreadsheet
         private array $settings,
     ) {}
 
-    public function build(): Spreadsheet
+    /**
+     * Both forms, or only the I.D. Forms (for I.D. renewal).
+     */
+    public function build(bool $idFormsOnly = false): Spreadsheet
     {
         $spreadsheet = new Spreadsheet;
         $spreadsheet->getDefaultStyle()->getFont()->setName('Arial')->setSize(10);
+
+        if ($idFormsOnly) {
+            $this->idForms($spreadsheet->getActiveSheet());
+
+            return $spreadsheet;
+        }
 
         $this->membersList($spreadsheet->getActiveSheet());
         $this->idForms($spreadsheet->createSheet());

@@ -233,10 +233,11 @@ class MembershipFormsReport extends Report implements HasCustomPdf, HasCustomSpr
      *
      * @return Collection<int, FormRow>
      */
-    private function formRows(): Collection
+    protected function formRows(): Collection
     {
         return $this->formRows ??= $this->query()->get()
             ->map(fn (Member $member): array => $this->mapRow($member))
+            ->filter(fn (array $row): bool => $this->includes($row))
             ->sortBy(fn (array $row): int => $row['rank'])
             ->values()
             ->map(function (array $row, int $index): array {
@@ -244,6 +245,16 @@ class MembershipFormsReport extends Report implements HasCustomPdf, HasCustomSpr
 
                 return ['no' => $index + 1] + $row;
             });
+    }
+
+    /**
+     * Whether a member's row belongs on the forms.
+     *
+     * @param  array<string, mixed>  $row
+     */
+    protected function includes(array $row): bool
+    {
+        return true;
     }
 
     /**
@@ -283,7 +294,7 @@ class MembershipFormsReport extends Report implements HasCustomPdf, HasCustomSpr
         return once(fn (): Chapter => Chapter::query()->with('district:id,name,governor_name')->findOrFail($this->filter('chapter_id')));
     }
 
-    private function year(): int
+    protected function year(): int
     {
         $year = (int) $this->filter('year');
 
