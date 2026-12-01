@@ -6,6 +6,7 @@ use App\Exports\ReportExport;
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use App\Models\User;
+use App\Reports\HasCustomExports;
 use App\Reports\Report;
 use App\Reports\ReportRegistry;
 use App\Services\AuditLogger;
@@ -15,6 +16,7 @@ use Illuminate\Http\Response as HttpResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 use Maatwebsite\Excel\Facades\Excel;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ReportController extends Controller
@@ -56,6 +58,10 @@ class ReportController extends Controller
 
         $audit->log('report_exported', null, "{$instance->title()} exported as ".strtoupper($format).' ('.$instance->filterSummary().')');
 
+        if ($instance instanceof HasCustomExports && $format !== 'csv') {
+            return $this->customExport($instance, $format, $filename, $request->user()?->name);
+        }
+
         if ($format === 'pdf') {
             $wide = count($instance->columns()) > 6;
 
@@ -73,6 +79,21 @@ class ReportController extends Controller
             "{$filename}.{$format}",
             $format === 'csv' ? \Maatwebsite\Excel\Excel::CSV : \Maatwebsite\Excel\Excel::XLSX,
         );
+    }
+
+    /**
+     * A report's own document layout, as a PDF or an Excel workbook.
+     */
+    private function customExport(HasCustomExports $report, string $format, string $filename, ?string $generatedBy): BinaryFileResponse|HttpResponse
+    {
+        if ($format === 'pdf') {
+            return $report->toPdf(['settings' => Setting::publicValues(), 'generatedBy' => $generatedBy])->download("{$filename}.pdf");
+        }
+
+        $path = tempnam(sys_get_temp_dir(), 'report');
+        (new Xlsx($report->toSpreadsheet()))->save($path);
+
+        return response()->download($path, "{$filename}.xlsx")->deleteFileAfterSend();
     }
 
     private function resolve(Request $request, string $key): Report

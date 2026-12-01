@@ -26,6 +26,7 @@ use Illuminate\Support\Facades\Storage;
 /**
  * @property int $id
  * @property string $member_no
+ * @property string|null $national_id_no
  * @property int|null $user_id
  * @property int $chapter_id
  * @property int|null $sponsor_id
@@ -35,6 +36,7 @@ use Illuminate\Support\Facades\Storage;
  * @property string|null $suffix
  * @property string|null $alias
  * @property string|null $batch_name
+ * @property string|null $other_positions
  * @property Carbon|null $birthdate
  * @property Gender|null $gender
  * @property CivilStatus|null $civil_status
@@ -42,6 +44,7 @@ use Illuminate\Support\Facades\Storage;
  * @property string|null $mobile
  * @property string|null $email
  * @property string|null $photo_path
+ * @property string|null $signature_path
  * @property Carbon|null $initiated_at
  * @property MemberStatus $status
  * @property Carbon|null $created_at
@@ -49,14 +52,15 @@ use Illuminate\Support\Facades\Storage;
  * @property Carbon|null $deleted_at
  * @property-read string $full_name
  * @property-read string|null $photo_url
+ * @property-read string|null $signature_url
  * @property-read Chapter $chapter
  * @property-read User|null $user
  * @property-read Member|null $sponsor
  * @property-read bool|null $is_delinquent
  */
 #[Fillable([
-    'member_no', 'user_id', 'chapter_id', 'sponsor_id', 'first_name', 'middle_name', 'last_name', 'suffix',
-    'alias', 'batch_name', 'birthdate', 'gender', 'civil_status', 'address', 'mobile', 'email', 'photo_path',
+    'member_no', 'national_id_no', 'user_id', 'chapter_id', 'sponsor_id', 'first_name', 'middle_name', 'last_name', 'suffix',
+    'alias', 'batch_name', 'other_positions', 'birthdate', 'gender', 'civil_status', 'address', 'mobile', 'email', 'photo_path', 'signature_path',
     'initiated_at', 'status',
 ])]
 class Member extends Model
@@ -111,6 +115,16 @@ class Member extends Model
     protected function photoUrl(): Attribute
     {
         return Attribute::get(fn (): ?string => $this->photo_path ? Storage::disk('public')->url($this->photo_path) : null);
+    }
+
+    /**
+     * Public URL of the uploaded signature. Not appended by default; call append('signature_url') where it is shown.
+     *
+     * @return Attribute<string|null, never>
+     */
+    protected function signatureUrl(): Attribute
+    {
+        return Attribute::get(fn (): ?string => $this->signature_path ? Storage::disk('public')->url($this->signature_path) : null);
     }
 
     /**

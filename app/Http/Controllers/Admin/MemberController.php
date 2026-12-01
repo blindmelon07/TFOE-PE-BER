@@ -72,7 +72,7 @@ class MemberController extends Controller
             ]);
         }
 
-        $member = $save->handle($data, photo: $request->file('photo'));
+        $member = $save->handle($data, photo: $request->file('photo'), signature: $request->file('signature'));
 
         $this->toast("Member {$member->member_no} created.");
 
@@ -81,7 +81,8 @@ class MemberController extends Controller
 
     public function show(Request $request, Member $member, MemberCredentials $credentials): Response
     {
-        $member->load(['chapter:id,name', 'sponsor:id,member_no,first_name,last_name', 'user:id,username,email,is_active,must_change_password,last_login_at']);
+        $member->load(['chapter:id,name', 'sponsor:id,member_no,first_name,last_name', 'user:id,username,email,is_active,must_change_password,last_login_at'])
+            ->append('signature_url');
 
         return Inertia::render('members/show', [
             'member' => $member,
@@ -137,14 +138,14 @@ class MemberController extends Controller
 
     public function edit(Member $member): Response
     {
-        $member->load('sponsor:id,member_no,first_name,last_name');
+        $member->load('sponsor:id,member_no,first_name,last_name')->append('signature_url');
 
         return Inertia::render('members/form', [...$this->formOptions(), 'member' => $member]);
     }
 
     public function update(MemberRequest $request, Member $member, SaveMemberAction $save): RedirectResponse
     {
-        $save->handle($request->safe()->except('confirmed_not_duplicate'), $member, $request->file('photo'));
+        $save->handle($request->safe()->except('confirmed_not_duplicate'), $member, $request->file('photo'), $request->file('signature'));
 
         $this->toast('Member updated.');
 

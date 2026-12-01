@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Creates or updates a member, assigning a member number, storing the photo, and recording status changes.
+ * Creates or updates a member, assigning a member number, storing the photo and signature, and recording status changes.
  */
 class SaveMemberAction
 {
@@ -21,11 +21,11 @@ class SaveMemberAction
     /**
      * @param  array<string, mixed>  $data
      */
-    public function handle(array $data, ?Member $member = null, ?UploadedFile $photo = null): Member
+    public function handle(array $data, ?Member $member = null, ?UploadedFile $photo = null, ?UploadedFile $signature = null): Member
     {
         $statusEffectiveOn = $data['status_effective_on'] ?? null;
         $statusReason = $data['status_reason'] ?? null;
-        unset($data['photo'], $data['status_effective_on'], $data['status_reason']);
+        unset($data['photo'], $data['signature'], $data['status_effective_on'], $data['status_reason']);
 
         $member ??= new Member;
 
@@ -39,12 +39,11 @@ class SaveMemberAction
         }
 
         if ($photo !== null) {
-            $previous = $member->photo_path;
-            $data['photo_path'] = $photo->store('member-photos', 'public');
+            $data['photo_path'] = $this->replaceFile($photo, 'member-photos', $member->photo_path);
+        }
 
-            if ($previous) {
-                Storage::disk('public')->delete($previous);
-            }
+        if ($signature !== null) {
+            $data['signature_path'] = $this->replaceFile($signature, 'member-signatures', $member->signature_path);
         }
 
         return DB::transaction(function () use ($member, $data, $statusEffectiveOn, $statusReason): Member {
@@ -64,5 +63,19 @@ class SaveMemberAction
 
             return $member;
         });
+    }
+
+    /**
+     * Store an uploaded file on the public disk and delete the file it replaces.
+     */
+    private function replaceFile(UploadedFile $file, string $directory, ?string $previousPath): string
+    {
+        $path = $file->store($directory, 'public');
+
+        if ($previousPath) {
+            Storage::disk('public')->delete($previousPath);
+        }
+
+        return $path;
     }
 }

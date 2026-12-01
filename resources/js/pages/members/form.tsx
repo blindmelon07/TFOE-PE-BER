@@ -172,6 +172,24 @@ export default function MemberForm({
                                         className="py-1.5 file:mr-3 file:rounded-md file:border-0 file:bg-surface-muted file:px-2 file:py-1 file:text-xs"
                                     />
                                 </Field>
+                                <Field
+                                    label="Signature"
+                                    htmlFor="signature"
+                                    error={errors.signature}
+                                    hint={
+                                        member?.signature_url
+                                            ? 'On file. Upload a new one to replace it.'
+                                            : 'JPG/PNG, max 1 MB. Printed on the I.D. Form.'
+                                    }
+                                >
+                                    <Input
+                                        id="signature"
+                                        name="signature"
+                                        type="file"
+                                        accept="image/png,image/jpeg"
+                                        className="py-1.5 file:mr-3 file:rounded-md file:border-0 file:bg-surface-muted file:px-2 file:py-1 file:text-xs"
+                                    />
+                                </Field>
                             </CardBody>
                         </Card>
 
@@ -238,6 +256,21 @@ export default function MemberForm({
                                         id="member_no"
                                         name="member_no"
                                         defaultValue={member?.member_no ?? ''}
+                                    />
+                                </Field>
+                                <Field
+                                    label="National I.D. No."
+                                    htmlFor="national_id_no"
+                                    error={errors.national_id_no}
+                                    hint="As printed on the national I.D., e.g. 009611"
+                                >
+                                    <Input
+                                        id="national_id_no"
+                                        name="national_id_no"
+                                        maxLength={30}
+                                        defaultValue={
+                                            member?.national_id_no ?? ''
+                                        }
                                     />
                                 </Field>
                                 <Field
@@ -338,6 +371,22 @@ export default function MemberForm({
                                         name="batch_name"
                                         defaultValue={member?.batch_name ?? ''}
                                         placeholder="Batch 2024"
+                                    />
+                                </Field>
+                                <Field
+                                    label="Other positions"
+                                    htmlFor="other_positions"
+                                    error={errors.other_positions}
+                                    hint="District, regional, or national positions"
+                                >
+                                    <Input
+                                        id="other_positions"
+                                        name="other_positions"
+                                        maxLength={255}
+                                        defaultValue={
+                                            member?.other_positions ?? ''
+                                        }
+                                        placeholder="e.g. District Auditor"
                                     />
                                 </Field>
                                 <Field
