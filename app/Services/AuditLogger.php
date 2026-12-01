@@ -13,7 +13,11 @@ class AuditLogger
      *
      * @var list<string>
      */
-    public const array MASKED_ATTRIBUTES = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'];
+    public const array MASKED_ATTRIBUTES = [
+        'password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes',
+        // Government ID numbers on membership applications.
+        'gsis_sss_no', 'philhealth_no', 'hdmf_no', 'tin',
+    ];
 
     /**
      * Attributes that carry no audit value.

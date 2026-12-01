@@ -109,12 +109,24 @@ export default function OrganizationSettings({
                             <Card>
                                 <CardHeader
                                     title="Signatories"
-                                    description="Names printed on certificates and receipts."
+                                    description="Names printed on certificates, receipts, and membership forms."
                                 />
                                 <CardBody className="grid gap-5 sm:grid-cols-3">
-                                    {text('president_name', 'President')}
+                                    {text('president_name', 'President', {
+                                        hint: 'Signs as Regional Governor on membership forms',
+                                    })}
                                     {text('secretary_name', 'Secretary')}
                                     {text('treasurer_name', 'Treasurer')}
+                                    {text(
+                                        'national_president_name',
+                                        'National President',
+                                        { hint: 'Approves membership applications' },
+                                    )}
+                                    {text(
+                                        'peil_director_name',
+                                        'PEIL Executive Director',
+                                        { hint: 'Endorses membership applications' },
+                                    )}
                                 </CardBody>
                             </Card>
 

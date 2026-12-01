@@ -6,7 +6,8 @@ use App\Exports\ReportExport;
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use App\Models\User;
-use App\Reports\HasCustomExports;
+use App\Reports\HasCustomPdf;
+use App\Reports\HasCustomSpreadsheet;
 use App\Reports\Report;
 use App\Reports\ReportRegistry;
 use App\Services\AuditLogger;
@@ -43,6 +44,7 @@ class ReportController extends Controller
             'filterFields' => $instance->filterFields(),
             'filters' => (object) $instance->filters(),
             'ready' => $instance->isReady(),
+            'formats' => $instance->exportFormats(),
             'summary' => $instance->summary(),
             'rows' => $instance->paginate(25),
         ]);
@@ -53,13 +55,24 @@ class ReportController extends Controller
         $instance = $this->resolve($request, $report);
 
         abort_unless($instance->isReady(), 422, 'Required filters are missing.');
+        abort_unless(in_array($format, $instance->exportFormats(), true), 404);
 
         $filename = str($instance->title())->slug().'-'.now()->format('Ymd-His');
 
         $audit->log('report_exported', null, "{$instance->title()} exported as ".strtoupper($format).' ('.$instance->filterSummary().')');
 
-        if ($instance instanceof HasCustomExports && $format !== 'csv') {
-            return $this->customExport($instance, $format, $filename, $request->user()?->name);
+        /** @var User $user */
+        $user = $request->user();
+
+        if ($format === 'pdf' && $instance instanceof HasCustomPdf) {
+            return $instance->toPdf(['settings' => Setting::publicValues(), 'user' => $user])->download("{$filename}.pdf");
+        }
+
+        if ($format === 'xlsx' && $instance instanceof HasCustomSpreadsheet) {
+            $path = tempnam(sys_get_temp_dir(), 'report');
+            (new Xlsx($instance->toSpreadsheet()))->save($path);
+
+            return response()->download($path, "{$filename}.xlsx")->deleteFileAfterSend();
         }
 
         if ($format === 'pdf') {
@@ -79,21 +92,6 @@ class ReportController extends Controller
             "{$filename}.{$format}",
             $format === 'csv' ? \Maatwebsite\Excel\Excel::CSV : \Maatwebsite\Excel\Excel::XLSX,
         );
-    }
-
-    /**
-     * A report's own document layout, as a PDF or an Excel workbook.
-     */
-    private function customExport(HasCustomExports $report, string $format, string $filename, ?string $generatedBy): BinaryFileResponse|HttpResponse
-    {
-        if ($format === 'pdf') {
-            return $report->toPdf(['settings' => Setting::publicValues(), 'generatedBy' => $generatedBy])->download("{$filename}.pdf");
-        }
-
-        $path = tempnam(sys_get_temp_dir(), 'report');
-        (new Xlsx($report->toSpreadsheet()))->save($path);
-
-        return response()->download($path, "{$filename}.xlsx")->deleteFileAfterSend();
     }
 
     private function resolve(Request $request, string $key): Report

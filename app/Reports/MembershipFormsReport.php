@@ -38,12 +38,13 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
  *     remarks: string,
  *     address: string|null,
  *     mobile: string|null,
+ *     emergency_contact: string|null,
  *     birthdate: string|null,
  *     photo: string|null,
  *     signature: string|null,
  * }
  */
-class MembershipFormsReport extends Report implements HasCustomExports
+class MembershipFormsReport extends Report implements HasCustomPdf, HasCustomSpreadsheet
 {
     /**
      * Statuses left off the club's list.
@@ -158,7 +159,7 @@ class MembershipFormsReport extends Report implements HasCustomExports
     /**
      * Club, district, region, year, and the club officers who sign the forms.
      *
-     * @return array{club: string, district: string, region: string, year: int, secretary: string|null, treasurer: string|null, president: string|null}
+     * @return array{club: string, district: string, district_governor: string|null, region: string, year: int, secretary: string|null, treasurer: string|null, president: string|null}
      */
     public function header(): array
     {
@@ -170,6 +171,7 @@ class MembershipFormsReport extends Report implements HasCustomExports
         return [
             'club' => $club->name,
             'district' => $club->district->name ?? '',
+            'district_governor' => filled($club->district?->governor_name) ? "Eagle {$club->district->governor_name}" : null,
             'region' => (string) Setting::get('org_name'),
             'year' => $this->year(),
             'secretary' => ($name = $signatory(OfficerPosition::Secretary)) ? "Eagle {$name}" : null,
@@ -189,7 +191,7 @@ class MembershipFormsReport extends Report implements HasCustomExports
             ->where('chapter_id', $this->filter('chapter_id'))
             ->whereNotIn('status', self::EXCLUDED_STATUSES)
             ->where(fn (Builder $query) => $query->whereNull('initiated_at')->orWhereYear('initiated_at', '<=', $year))
-            ->with(['billings' => fn (HasMany $query) => $query
+            ->with(['application:id,member_id,emergency_contact_name,emergency_contact_number', 'billings' => fn (HasMany $query) => $query
                 ->select(['id', 'member_id', 'fee_type_id', 'status'])
                 ->whereHas('feeType', fn (Builder $query) => $query->whereIn('frequency', [FeeFrequency::Annual, FeeFrequency::OneTime]))
                 ->where(fn (Builder $query) => $query->where('period_label', 'like', "{$year}%")->orWhereYear('due_date', $year))])
@@ -218,6 +220,7 @@ class MembershipFormsReport extends Report implements HasCustomExports
             'remarks' => $this->remarks($row),
             'address' => $row->address,
             'mobile' => $row->mobile,
+            'emergency_contact' => trim(implode(' ', array_filter([$row->application?->emergency_contact_name, $row->application?->emergency_contact_number]))) ?: null,
             'birthdate' => $row->birthdate?->format('m/d/y'),
             'photo' => $this->publicFile($row->photo_path),
             'signature' => $this->publicFile($row->signature_path),
@@ -277,7 +280,7 @@ class MembershipFormsReport extends Report implements HasCustomExports
 
     private function club(): Chapter
     {
-        return once(fn (): Chapter => Chapter::query()->with('district:id,name')->findOrFail($this->filter('chapter_id')));
+        return once(fn (): Chapter => Chapter::query()->with('district:id,name,governor_name')->findOrFail($this->filter('chapter_id')));
     }
 
     private function year(): int

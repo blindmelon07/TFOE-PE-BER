@@ -23,6 +23,7 @@ type Props = {
     ready: boolean;
     summary: SummaryItem[];
     rows: Paginated<Record<string, unknown>>;
+    formats: ('pdf' | 'xlsx' | 'csv')[];
 };
 
 export default function ReportShow({
@@ -33,6 +34,7 @@ export default function ReportShow({
     filterFields,
     filters,
     ready,
+    formats,
     summary,
     rows,
 }: Props) {
@@ -58,7 +60,7 @@ export default function ReportShow({
                 actions={
                     ready && (
                         <div className="flex overflow-hidden rounded-lg border border-line bg-surface shadow-xs">
-                            {(['pdf', 'xlsx', 'csv'] as const).map((format) => (
+                            {formats.map((format) => (
                                 <a
                                     key={format}
                                     href={exportUrl(format)}

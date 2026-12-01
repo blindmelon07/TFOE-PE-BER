@@ -37,6 +37,7 @@ class DistrictRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:150'],
             'code' => ['required', 'string', 'max:20', 'alpha_dash', Rule::unique('districts', 'code')->ignore($district)],
+            'governor_name' => ['nullable', 'string', 'max:150'],
             'is_active' => ['boolean'],
         ];
     }

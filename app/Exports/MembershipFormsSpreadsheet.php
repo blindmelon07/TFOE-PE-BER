@@ -24,7 +24,7 @@ class MembershipFormsSpreadsheet
     private const int MINIMUM_LIST_ROWS = 30;
 
     /**
-     * @param  array{club: string, district: string, region: string, year: int, secretary: string|null, treasurer: string|null, president: string|null}  $header
+     * @param  array{club: string, district: string, district_governor: string|null, region: string, year: int, secretary: string|null, treasurer: string|null, president: string|null}  $header
      * @param  Collection<int, array<string, mixed>>  $rows
      * @param  array<string, string|null>  $settings
      */
@@ -85,7 +85,7 @@ class MembershipFormsSpreadsheet
         $row += 7;
         $regionalGovernor = filled($this->settings['president_name'] ?? null) ? 'Eagle '.$this->settings['president_name'] : null;
         $this->signatureBlock($sheet, $row, [
-            ['D', 'D', 'Confirmed By:', null, 'District Governor'],
+            ['D', 'D', 'Confirmed By:', $this->header['district_governor'], 'District Governor'],
             ['E', 'G', 'Approved By:', $regionalGovernor, 'Regional Governor'],
         ]);
 
@@ -120,7 +120,7 @@ class MembershipFormsSpreadsheet
             $sheet->getRowDimension($row)->setRowHeight(82);
             $sheet->fromArray([
                 $member['no'], $member['old_new'], null, $member['name'], $member['position'], $member['other_positions'],
-                $member['address'], null, $member['birthdate'], null,
+                $member['address'], null, $member['birthdate'], $member['emergency_contact'],
             ], null, "A{$row}");
             $sheet->setCellValueExplicit("C{$row}", (string) $member['national_id_no'], DataType::TYPE_STRING);
             $sheet->setCellValueExplicit("H{$row}", (string) $member['mobile'], DataType::TYPE_STRING);
