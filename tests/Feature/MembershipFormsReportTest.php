@@ -9,6 +9,7 @@ use App\Models\FeeType;
 use App\Models\Member;
 use App\Models\OfficerTerm;
 use App\Models\User;
+use App\Reports\IdRenewalFormsReport;
 use App\Reports\MembershipFormsReport;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -122,3 +123,30 @@ it('saves the national I.D. number, other positions, and signature on a member',
         ->and($member->other_positions)->toBe('District Auditor');
     Storage::disk('public')->assertExists($member->signature_path);
 });
+
+it('lists only members with a paid renewal on the I.D. renewal forms, numbered from one', function () {
+    $chapter = Chapter::factory()->create();
+    $renewal = FeeType::factory()->create(['frequency' => FeeFrequency::Annual]);
+    $paid = Member::factory()->create(['chapter_id' => $chapter->id, 'last_name' => 'Zamora']);
+    $unpaid = Member::factory()->create(['chapter_id' => $chapter->id, 'last_name' => 'Abad']);
+    Member::factory()->create(['chapter_id' => $chapter->id, 'last_name' => 'Bello']);
+    Billing::factory()->for($paid)->paid()->create(['fee_type_id' => $renewal->id, 'period_label' => '2026']);
+    Billing::factory()->for($unpaid)->create(['fee_type_id' => $renewal->id, 'period_label' => '2026']);
+
+    $rows = (new IdRenewalFormsReport(['chapter_id' => $chapter->id, 'year' => '2026']))->rows();
+
+    expect($rows->pluck('name')->all())->toBe(["Eagle {$paid->full_name}"])
+        ->and($rows->first()['no'])->toBe(1);
+});
+
+it('downloads the I.D. renewal forms as a PDF and as an Excel workbook', function (string $format, string $contentType) {
+    $chapter = Chapter::factory()->create();
+
+    $this->actingAs(clubOfficer(User::ROLE_SECRETARY, $chapter))
+        ->get(route('reports.export', ['report' => 'id-renewal-forms', 'format' => $format, 'chapter_id' => $chapter->id]))
+        ->assertOk()
+        ->assertHeader('content-type', $contentType);
+})->with([
+    'pdf' => ['pdf', 'application/pdf'],
+    'xlsx' => ['xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
+]);
