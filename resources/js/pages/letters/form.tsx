@@ -299,7 +299,7 @@ export default function LetterForm({
                                 {errors.applicant_ids && (
                                     <p className="mb-3 text-sm text-red-600">{errors.applicant_ids}</p>
                                 )}
-                                {host.level === null ? (
+                                {host.chapter_id === null && host.district_id === null ? (
                                     <p className="text-sm text-fg-muted">
                                         Choose the district or club first.
                                     </p>

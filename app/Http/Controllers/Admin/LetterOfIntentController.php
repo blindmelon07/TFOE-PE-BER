@@ -77,7 +77,9 @@ class LetterOfIntentController extends Controller
             ...$this->formOptions($user),
             'letter' => null,
             'host' => $host,
-            'applicants' => $host['level'] ? $this->applicantOptions($progress, $host['level'], $host['chapter_id'], $host['district_id']) : [],
+            'applicants' => $host['chapter_id'] !== null || $host['district_id'] !== null
+                ? $this->applicantOptions($progress, $host['level'], $host['chapter_id'], $host['district_id'])
+                : [],
             'defaults' => [
                 'letter_date' => now()->toDateString(),
                 'salutation' => $this->defaultSalutation(),
@@ -279,10 +281,11 @@ class LetterOfIntentController extends Controller
             $chapterId = $level === JurisdictionLevel::Club ? ($request->integer('chapter_id') ?: null) : null;
             $districtId = $level === JurisdictionLevel::District ? ($request->integer('district_id') ?: null) : null;
 
-            if (($level === JurisdictionLevel::Club && $chapterId === null) || ($level === JurisdictionLevel::District && $districtId === null) || ! in_array($level, [JurisdictionLevel::Club, JurisdictionLevel::District], true)) {
+            if (! in_array($level, [JurisdictionLevel::Club, JurisdictionLevel::District], true)) {
                 return ['level' => null, 'chapter_id' => null, 'district_id' => null, 'label' => null];
             }
 
+            // The level may be chosen before the club or district.
             return ['level' => $level, 'chapter_id' => $chapterId, 'district_id' => $districtId, 'label' => null];
         }
 
