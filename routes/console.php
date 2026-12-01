@@ -15,11 +15,12 @@ Schedule::command('announcements:send-emails')->everyFiveMinutes()->withoutOverl
 Schedule::command('billings:send-reminders')->dailyAt('08:00')->withoutOverlapping()->onOneServer();
 
 /*
- * Shared hosting has no Supervisor, so the scheduler starts a short-lived worker every minute. It sends queued emails
- * (receipts, reminders, announcements, set-password links), exits once the queue is empty or after 55 seconds, and
- * picks up delayed retries on a later run.
+ * Shared hosting has no Supervisor, so the scheduler starts a worker every minute that stays up for 55 seconds and
+ * checks the queue every second. Queued emails (receipts, reminders, announcements, set-password and forgot-password
+ * links) go out within about a second instead of waiting for the next minute. The overlap lock expires after
+ * 2 minutes so a worker killed by the host cannot block new ones for the default 24 hours.
  */
-Schedule::command('queue:work --stop-when-empty --tries=3 --max-time=55')
+Schedule::command('queue:work --sleep=1 --tries=3 --max-time=55')
     ->everyMinute()
-    ->withoutOverlapping()
+    ->withoutOverlapping(2)
     ->runInBackground();
