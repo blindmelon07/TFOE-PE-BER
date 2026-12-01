@@ -33,8 +33,8 @@ class Setting extends Model
      * @var array<string, string>
      */
     public const array DEFAULTS = [
-        'org_name' => 'TFOE(PE) Sorsogon Eagles District',
-        'org_short_name' => 'SED',
+        'org_name' => 'TFOE(PE) Bicol Eagles Region',
+        'org_short_name' => 'BER',
         'org_address' => 'District III, Sorsogon City, Philippines',
         'org_email' => '',
         'org_phone' => '',

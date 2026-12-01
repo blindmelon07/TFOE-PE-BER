@@ -27,8 +27,8 @@ class DatabaseSeeder extends Seeder
         $this->call([RolesAndPermissionsSeeder::class, ScheduleOfFeesSeeder::class]);
 
         foreach ([
-            'org_name' => 'TFOE(PE) Sorsogon Eagles District',
-            'org_short_name' => 'SED',
+            'org_name' => 'TFOE(PE) Bicol Eagles Region',
+            'org_short_name' => 'BER',
             'org_address' => 'District III, Sorsogon City, Philippines',
             'member_no_prefix' => 'BER',
             'or_prefix' => 'OR-',

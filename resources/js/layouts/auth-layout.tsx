@@ -15,8 +15,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
                 <div className="relative max-w-md">
                     <OrgLogo className="mb-8 size-44 drop-shadow-xl" />
                     <p className="text-3xl leading-tight font-semibold">
-                        The official portal for Sorsogon Eagles District
-                        members.
+                        The official portal for {org.name} members.
                     </p>
                     <p className="mt-4 text-brand-200">
                         Pay your dues online, download your certificates, and
