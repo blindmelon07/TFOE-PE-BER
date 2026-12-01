@@ -45,6 +45,7 @@ export default function DistrictsIndex({
                             <tr>
                                 <Th>Name</Th>
                                 <Th>Code</Th>
+                                <Th>Governor</Th>
                                 <Th className="text-right">Clubs</Th>
                                 <Th>Status</Th>
                                 <Th />
@@ -59,6 +60,7 @@ export default function DistrictsIndex({
                                     <Td className="font-mono text-xs">
                                         {district.code}
                                     </Td>
+                                    <Td>{district.governor_name ?? '—'}</Td>
                                     <Td className="text-right tabular-nums">
                                         <Link
                                             href={chapters.url({
@@ -131,6 +133,20 @@ export default function DistrictsIndex({
                                 district={current}
                                 errors={errors}
                             />
+                            <Field
+                                label="District Governor"
+                                htmlFor="governor_name"
+                                error={errors.governor_name}
+                                hint="Signs the club membership forms"
+                            >
+                                <Input
+                                    key={current?.id ?? 'new'}
+                                    id="governor_name"
+                                    name="governor_name"
+                                    maxLength={150}
+                                    defaultValue={current?.governor_name ?? ''}
+                                />
+                            </Field>
                             <label className="flex items-center gap-2 self-end pb-2 text-sm">
                                 <Checkbox
                                     name="is_active"

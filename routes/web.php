@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\FeeTypeController;
 use App\Http\Controllers\Admin\MeetingAttendanceController;
 use App\Http\Controllers\Admin\MeetingController;
 use App\Http\Controllers\Admin\MemberAccountController;
+use App\Http\Controllers\Admin\MemberApplicationController;
 use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Admin\MemberDuplicateController;
 use App\Http\Controllers\Admin\MemberImportController;
@@ -104,6 +105,8 @@ Route::middleware('auth')->group(function () {
             Route::get('members/duplicates', MemberDuplicateController::class)->middleware(['permission:members.manage', 'throttle:60,1'])->name('members.duplicates');
             Route::get('members/{member}', [MemberController::class, 'show'])->name('members.show');
             Route::get('members/{member}/edit', [MemberController::class, 'edit'])->middleware('permission:members.manage')->name('members.edit');
+            Route::get('members/{member}/application', [MemberApplicationController::class, 'edit'])->middleware('permission:members.manage')->name('members.application.edit');
+            Route::get('members/{member}/application/form', [MemberApplicationController::class, 'download'])->middleware('throttle:exports')->name('members.application.download');
         });
 
         Route::middleware('permission:announcements.manage')->group(function () {
@@ -127,6 +130,7 @@ Route::middleware('auth')->group(function () {
             Route::post('transfers/{transfer}/decline', [MemberTransferController::class, 'decline'])->name('transfers.decline');
             Route::post('transfers/{transfer}/cancel', [MemberTransferController::class, 'cancel'])->name('transfers.cancel');
             Route::put('members/{member}', [MemberController::class, 'update'])->name('members.update');
+            Route::put('members/{member}/application', [MemberApplicationController::class, 'update'])->name('members.application.update');
             Route::delete('members/{member}', [MemberController::class, 'destroy'])->name('members.destroy');
             Route::post('members/{member}/account', [MemberAccountController::class, 'store'])->name('members.account.store');
             Route::post('members/{member}/portal-account', [MemberPortalAccountController::class, 'store'])->name('members.portal-account.store');
@@ -236,6 +240,7 @@ Route::middleware('auth')->group(function () {
         Route::get('profile', [Portal\ProfileController::class, 'show'])->name('profile.show');
         Route::put('profile', [Portal\ProfileController::class, 'update'])->name('profile.update');
         Route::get('statement', [Portal\ProfileController::class, 'statement'])->name('statement');
+        Route::get('application-form', [Portal\ProfileController::class, 'applicationForm'])->middleware('throttle:exports')->name('application-form');
         Route::get('announcements', [Portal\AnnouncementController::class, 'index'])->name('announcements.index');
     });
 });

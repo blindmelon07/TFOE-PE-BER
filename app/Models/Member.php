@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -150,6 +151,16 @@ class Member extends Model
     {
         // A sponsor may belong to a club outside the viewer's jurisdiction; showing their name is fine.
         return $this->belongsTo(Member::class, 'sponsor_id')->withoutGlobalScope(self::JURISDICTION_SCOPE);
+    }
+
+    /**
+     * Details from the membership application form.
+     *
+     * @return HasOne<MemberApplication, $this>
+     */
+    public function application(): HasOne
+    {
+        return $this->hasOne(MemberApplication::class);
     }
 
     /**

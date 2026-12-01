@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Reports\StatementOfAccountReport;
+use App\Services\Documents\ApplicationFormPdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -32,6 +34,16 @@ class ProfileController extends PortalController
         $this->toast('Contact details updated.');
 
         return back();
+    }
+
+    /**
+     * The member's own membership application form, including their government ID numbers.
+     */
+    public function applicationForm(Request $request, ApplicationFormPdf $pdf): HttpResponse
+    {
+        $member = $this->member($request);
+
+        return $pdf->make([$member], includeGovernmentIds: true)->download("application-form-{$member->member_no}.pdf");
     }
 
     public function statement(Request $request): Response

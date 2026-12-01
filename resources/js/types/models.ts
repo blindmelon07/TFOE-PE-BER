@@ -42,6 +42,7 @@ export type District = {
     id: number;
     name: string;
     code?: string;
+    governor_name?: string | null;
     is_active?: boolean;
     chapters_count?: number;
 };

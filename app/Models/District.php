@@ -19,11 +19,12 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property string $name
  * @property string $code
+ * @property string|null $governor_name
  * @property bool $is_active
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'code', 'is_active'])]
+#[Fillable(['name', 'code', 'governor_name', 'is_active'])]
 class District extends Model
 {
     /** @use HasFactory<DistrictFactory> */

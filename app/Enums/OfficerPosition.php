@@ -21,6 +21,7 @@ enum OfficerPosition: string
     case BoardMember = 'board_member';
     case CareChairman = 'care_chairman';
     case Representative = 'representative';
+    case MembershipCommitteeChairman = 'membership_committee_chairman';
     case MembershipCommittee = 'membership_committee';
     case TribunalChairman = 'tribunal_chairman';
     case TribunalMember = 'tribunal_member';
@@ -45,6 +46,7 @@ enum OfficerPosition: string
             self::BoardMember => 'Board of Directors',
             self::CareChairman => 'C.A.R.E. Chairman',
             self::Representative => 'Representative',
+            self::MembershipCommitteeChairman => 'Chairman, Membership Committee',
             self::MembershipCommittee => 'Membership Committee',
             self::TribunalChairman => 'Tribunal/Grievance Chairman',
             self::TribunalMember => 'Tribunal/Grievance Member',

@@ -13,6 +13,7 @@ class ReportRegistry
     public const array REPORTS = [
         'masterlist' => MemberMasterlistReport::class,
         'membership-forms' => MembershipFormsReport::class,
+        'application-forms' => ApplicationFormsReport::class,
         'growth' => MembershipGrowthReport::class,
         'collections' => CollectionsReport::class,
         'collections-summary' => CollectionsSummaryReport::class,

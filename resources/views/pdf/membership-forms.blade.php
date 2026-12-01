@@ -148,7 +148,7 @@
                 <td></td>
                 <td>
                     <div class="caption">Confirmed By:</div>
-                    <div class="name">&nbsp;</div>
+                    <div class="name">{!! $value($header['district_governor']) !!}</div>
                     <div class="role">District Governor</div>
                 </td>
                 <td>
@@ -189,7 +189,7 @@
                                 <td colspan="2"><div class="label">Date of birth</div><div class="value">{!! $value($row['birthdate']) !!}</div></td>
                             </tr>
                             <tr>
-                                <td colspan="3"><div class="label">Contact in case of emergency (name, relationship, number)</div><div class="value">&nbsp;</div></td>
+                                <td colspan="3"><div class="label">Contact in case of emergency (name, relationship, number)</div><div class="value">{!! $value($row['emergency_contact']) !!}</div></td>
                             </tr>
                         </table>
                     </td>

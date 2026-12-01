@@ -50,6 +50,16 @@ abstract class Report
     abstract protected function mapRow(Model $row): array;
 
     /**
+     * Download formats offered for this report.
+     *
+     * @return list<'pdf'|'xlsx'|'csv'>
+     */
+    public function exportFormats(): array
+    {
+        return ['pdf', 'xlsx', 'csv'];
+    }
+
+    /**
      * Whether the report needs the "financial reports" permission.
      */
     public function isFinancial(): bool

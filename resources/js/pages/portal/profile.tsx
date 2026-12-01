@@ -1,7 +1,8 @@
 import { Form, Head } from '@inertiajs/react';
 import { Avatar } from '@/components/avatar';
 import { StatusBadge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { DownloadIcon } from '@/components/icons';
+import { Button, buttonClasses } from '@/components/ui/button';
 import {
     Card,
     CardBody,
@@ -11,6 +12,7 @@ import {
 } from '@/components/ui/card';
 import { Field, Input, Textarea } from '@/components/ui/form';
 import { date, titleCase } from '@/lib/format';
+import { applicationForm } from '@/routes/portal';
 import { update } from '@/routes/portal/profile';
 import type { Member } from '@/types';
 
@@ -21,6 +23,17 @@ export default function PortalProfile({ member }: { member: Member }) {
             <PageHeader
                 title="My profile"
                 description="To correct your name or membership details, contact your club secretary."
+                actions={
+                    <a
+                        href={applicationForm.url()}
+                        target="_blank"
+                        rel="noreferrer"
+                        className={buttonClasses('outline', 'sm', 'gap-1.5')}
+                    >
+                        <DownloadIcon className="size-4" /> Membership
+                        application form
+                    </a>
+                }
             />
 
             <div className="grid gap-6 lg:grid-cols-3">

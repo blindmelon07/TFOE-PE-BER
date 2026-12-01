@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Avatar } from '@/components/avatar';
 import { DownloadIcon } from '@/components/icons';
 import { Badge, StatusBadge } from '@/components/ui/badge';
-import { Button, LinkButton } from '@/components/ui/button';
+import { Button, buttonClasses, LinkButton } from '@/components/ui/button';
 import {
     Card,
     CardBody,
@@ -29,6 +29,10 @@ import {
     store as requestTransfer,
 } from '@/routes/transfers';
 import { store as inviteToPortal } from '@/routes/members/account';
+import {
+    download as downloadApplication,
+    edit as editApplication,
+} from '@/routes/members/application';
 import {
     resetPassword as resetPortalPassword,
     store as createPortalAccount,
@@ -189,6 +193,23 @@ export default function MemberShow(props: Props) {
                             Edit profile
                         </LinkButton>
                     )}
+                    {can('members.manage') && (
+                        <LinkButton
+                            href={editApplication.url(member.id)}
+                            variant="outline"
+                            size="sm"
+                        >
+                            Application details
+                        </LinkButton>
+                    )}
+                    <a
+                        href={downloadApplication.url(member.id)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className={buttonClasses('outline', 'sm', 'gap-1.5')}
+                    >
+                        <DownloadIcon className="size-4" /> Application form
+                    </a>
                     {can('payments.record') && balance > 0 && (
                         <LinkButton
                             href={recordPayment.url({

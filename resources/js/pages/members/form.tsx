@@ -262,7 +262,7 @@ export default function MemberForm({
                                     label="National I.D. No."
                                     htmlFor="national_id_no"
                                     error={errors.national_id_no}
-                                    hint="As printed on the national I.D., e.g. 009611"
+                                    hint="As printed on the national I.D., e.g. 001234"
                                 >
                                     <Input
                                         id="national_id_no"

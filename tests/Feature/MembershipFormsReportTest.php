@@ -112,13 +112,13 @@ it('saves the national I.D. number, other positions, and signature on a member',
         'first_name' => $member->first_name,
         'last_name' => $member->last_name,
         'status' => $member->status->value,
-        'national_id_no' => '009611',
+        'national_id_no' => '001234',
         'other_positions' => 'District Auditor',
         'signature' => UploadedFile::fake()->image('signature.png', 300, 120),
     ])->assertRedirect();
 
     $member->refresh();
-    expect($member->national_id_no)->toBe('009611')
+    expect($member->national_id_no)->toBe('001234')
         ->and($member->other_positions)->toBe('District Auditor');
     Storage::disk('public')->assertExists($member->signature_path);
 });
