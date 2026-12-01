@@ -235,3 +235,12 @@ it("does not let a club secretary record another club's applicant", function () 
         ->post(route('members.applicant-steps.store', $applicant), ['step' => InductionStep::Introduction->value, 'completed_on' => '2026-05-30'])
         ->assertNotFound();
 });
+
+it('lets an admin choose the kind of host before the district', function () {
+    $this->actingAs(staff())
+        ->get(route('letters.create', ['level' => 'district']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('host.level', 'district')
+            ->where('host.district_id', null)
+            ->has('applicants', 0));
+});
