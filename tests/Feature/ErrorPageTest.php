@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Support\Facades\Route;
+use Inertia\Support\SessionKey;
 use Inertia\Testing\AssertableInertia as Assert;
 
 it('renders the custom not found page for guests', function () {
@@ -38,4 +40,20 @@ it('leaves failed form submissions to the toast alerts', function () {
         ->assertForbidden();
 
     expect($response->headers->get('X-Inertia'))->toBeNull();
+});
+
+it('renders the custom page when a form-only address is opened directly', function () {
+    $this->actingAs(staff())
+        ->get('/logout')
+        ->assertStatus(405)
+        ->assertInertia(fn (Assert $page) => $page->component('error-page')->where('status', 405));
+});
+
+it('sends a form submitted after the session expired back to the form with a message', function () {
+    Route::post('/_test/expired-form', fn () => abort(419))->middleware('web');
+
+    $this->from(route('login'))
+        ->post('/_test/expired-form')
+        ->assertRedirect(route('login'))
+        ->assertSessionHas(SessionKey::FLASH_DATA, fn (array $flash): bool => $flash['toast']['message'] === 'Your session expired. Please try again.');
 });

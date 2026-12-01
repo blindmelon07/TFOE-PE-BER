@@ -8,6 +8,7 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -74,14 +75,26 @@ class AppServiceProvider extends ServiceProvider
     /**
      * Page visits that fail render a branded error page instead of Laravel's plain one.
      *
-     * Form submissions fall through to the default response so the Toaster can show an alert
-     * without navigating away from the form. Server errors keep the debug page while debugging.
+     * A form submitted after the session expired (419) goes back to the form with a toast, which also gives the page
+     * a fresh CSRF token so the retry works. Other failed form submissions fall through to the default response so
+     * the Toaster can show an alert without navigating away. Server errors keep the debug page while debugging.
      */
     protected function configureErrorPages(): void
     {
-        Inertia::handleExceptionsUsing(function (ExceptionResponse $response): ?ExceptionResponse {
+        Inertia::handleExceptionsUsing(function (ExceptionResponse $response): ExceptionResponse|RedirectResponse|null {
             $status = $response->statusCode();
-            $handledStatuses = config('app.debug') ? [403, 404, 429] : [403, 404, 429, 500, 503];
+
+            if ($status === 419 && ! $response->request->isMethod('GET')) {
+                Inertia::flash('toast', ['type' => 'error', 'message' => 'Your session expired. Please try again.']);
+
+                return back();
+            }
+
+            $handledStatuses = [400, 401, 403, 404, 405, 419, 429];
+
+            if (! config('app.debug')) {
+                array_push($handledStatuses, 500, 503);
+            }
 
             if (! $response->request->isMethod('GET') || ! in_array($status, $handledStatuses, true)) {
                 return null;
