@@ -66,6 +66,11 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('login', fn (Request $request): Limit => Limit::perMinute(20)->by('login:'.$request->ip()));
         RateLimiter::for('password-reset', fn (Request $request): Limit => Limit::perMinute(6)->by('password-reset:'.$request->ip()));
+        // A whole club may register over one shared connection at a meeting, so this limit is generous.
+        RateLimiter::for('registration', fn (Request $request): array => [
+            Limit::perMinute(15)->by('registration-minute:'.$request->ip()),
+            Limit::perHour(120)->by('registration-hour:'.$request->ip()),
+        ]);
         RateLimiter::for('sensitive', fn (Request $request): Limit => Limit::perMinute(6)->by('sensitive:'.$actor($request)));
         RateLimiter::for('exports', fn (Request $request): Limit => Limit::perMinute(30)->by('exports:'.$actor($request)));
         RateLimiter::for('checkout', fn (Request $request): Limit => Limit::perMinute(10)->by('checkout:'.$actor($request)));

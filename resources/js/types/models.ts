@@ -131,6 +131,22 @@ export type MemberTransfer = {
     decider?: { id: number; name: string } | null;
 };
 
+export type MemberRegistration = {
+    id: number;
+    full_name: string;
+    first_name: string;
+    birthdate: string;
+    mobile: string;
+    email: string | null;
+    status: 'pending' | 'approved' | 'rejected';
+    decided_at: string | null;
+    decision_note: string | null;
+    created_at: string;
+    chapter?: Pick<Chapter, 'id' | 'name'>;
+    member?: { id: number; full_name: string } | null;
+    decider?: { id: number; name: string } | null;
+};
+
 export type AttendanceStatus = 'present' | 'absent' | 'excused';
 
 export type Meeting = {

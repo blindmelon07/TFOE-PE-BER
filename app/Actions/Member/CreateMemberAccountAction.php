@@ -14,6 +14,8 @@ use Illuminate\Validation\ValidationException;
 /**
  * Creates a member's portal account with a username and the starting password (first initial + last name). The member
  * must choose a new password on first sign-in. Used by club secretaries for members with or without an email.
+ *
+ * An approved registration passes the email and password the member already chose, so nothing has to be changed.
  */
 class CreateMemberAccountAction
 {
@@ -26,10 +28,12 @@ class CreateMemberAccountAction
 
     /**
      * @param  string|null  $username  Chosen by the secretary; a username is suggested when left empty.
+     * @param  string|null  $email  Sign-in email from the member's registration; defaults to the email on record when free.
+     * @param  string|null  $password  Password (or its hash) the member chose; defaults to the starting password.
      *
      * @throws ValidationException
      */
-    public function handle(Member $member, ?string $username = null): User
+    public function handle(Member $member, ?string $username = null, ?string $email = null, ?string $password = null): User
     {
         if ($member->user_id !== null) {
             throw ValidationException::withMessages(['username' => "{$member->full_name} already has a portal account."]);
@@ -49,17 +53,21 @@ class CreateMemberAccountAction
             throw ValidationException::withMessages(['username' => "The username {$username} is already taken."]);
         }
 
-        $user = DB::transaction(function () use ($member, $username): User {
+        if ($email !== null && User::query()->where('email', $email)->exists()) {
+            throw ValidationException::withMessages(['email' => "Another account already uses {$email}."]);
+        }
+
+        $user = DB::transaction(function () use ($member, $username, $email, $password): User {
             $emailIsFree = filled($member->email) && ! User::query()->where('email', $member->email)->exists();
 
             $user = User::create([
                 'name' => $member->full_name,
                 'username' => $username,
-                'email' => $emailIsFree ? $member->email : null,
-                'password' => $this->credentials->startingPassword($member),
+                'email' => $email ?? ($emailIsFree ? $member->email : null),
+                'password' => $password ?? $this->credentials->startingPassword($member),
                 'is_active' => true,
             ]);
-            $user->forceFill(['must_change_password' => true])->save();
+            $user->forceFill(['must_change_password' => $password === null])->save();
             $user->assignRole(User::ROLE_MEMBER);
 
             $member->update(['user_id' => $user->id]);

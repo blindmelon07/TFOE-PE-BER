@@ -42,6 +42,7 @@ import { index as payments } from '@/routes/payments';
 import { index as portalAccounts } from '@/routes/portal-accounts';
 import { dashboard as portalDashboard } from '@/routes/portal';
 import { edit as profileEdit } from '@/routes/profile';
+import { index as registrations } from '@/routes/registrations';
 import { index as remittances } from '@/routes/remittances';
 import { index as reports } from '@/routes/reports';
 import { index as transfers } from '@/routes/transfers';
@@ -77,6 +78,12 @@ const groups: NavGroup[] = [
                 href: members.url(),
                 icon: UsersIcon,
                 permission: 'members.view',
+            },
+            {
+                label: 'Registrations',
+                href: registrations.url(),
+                icon: UserIcon,
+                permission: 'members.manage',
             },
             {
                 label: 'Portal accounts',
@@ -200,7 +207,7 @@ const groups: NavGroup[] = [
 ];
 
 export default function AppLayout({ children }: { children: ReactNode }) {
-    const { auth, org } = usePage().props;
+    const { auth, org, pending_registrations } = usePage().props;
     const { url } = usePage();
     const can = useCan();
     const [mobileOpen, setMobileOpen] = useState(false);
@@ -257,6 +264,16 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                                 >
                                     <item.icon className="size-[18px]" />
                                     {item.label}
+                                    {item.href === registrations.url() &&
+                                        pending_registrations > 0 && (
+                                            <span className="ml-auto rounded-full bg-amber-400 px-2 text-xs font-semibold text-brand-950 tabular-nums">
+                                                {pending_registrations}
+                                                <span className="sr-only">
+                                                    {' '}
+                                                    waiting for approval
+                                                </span>
+                                            </span>
+                                        )}
                                 </Link>
                             ))}
                         </div>

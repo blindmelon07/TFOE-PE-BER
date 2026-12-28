@@ -20,6 +20,7 @@ use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Admin\MemberDuplicateController;
 use App\Http\Controllers\Admin\MemberImportController;
 use App\Http\Controllers\Admin\MemberPortalAccountController;
+use App\Http\Controllers\Admin\MemberRegistrationController;
 use App\Http\Controllers\Admin\MemberSearchController;
 use App\Http\Controllers\Admin\MemberTransferController;
 use App\Http\Controllers\Admin\OfficerTermController;
@@ -33,16 +34,18 @@ use App\Http\Controllers\Auth\ChangePasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
+use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\DocumentDownloadController;
 use App\Http\Controllers\Portal;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\VerifyDocumentController;
 use App\Http\Controllers\Webhooks\PayMongoWebhookController;
+use App\Models\Chapter;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => auth()->check()
     ? redirect(auth()->user()->homeRoute())
-    : redirect()->route('login'))->name('home');
+    : inertia('welcome', ['clubCount' => Chapter::query()->where('is_active', true)->count()]))->name('home');
 
 /*
 |--------------------------------------------------------------------------
@@ -65,6 +68,9 @@ Route::post('webhooks/paymongo', PayMongoWebhookController::class)
 Route::middleware('guest')->group(function () {
     Route::get('login', [LoginController::class, 'create'])->name('login');
     Route::post('login', [LoginController::class, 'store'])->middleware('throttle:login')->name('login.store');
+    Route::get('register', [RegisterController::class, 'create'])->name('register');
+    Route::post('register', [RegisterController::class, 'store'])->middleware('throttle:registration')->name('register.store');
+    Route::get('register/submitted', [RegisterController::class, 'submitted'])->name('register.submitted');
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])->name('password.request');
     Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])->middleware('throttle:password-reset')->name('password.email');
     Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])->name('password.reset');
@@ -151,6 +157,11 @@ Route::middleware('auth')->group(function () {
             Route::post('members/{member}/account', [MemberAccountController::class, 'store'])->name('members.account.store');
             Route::post('members/{member}/portal-account', [MemberPortalAccountController::class, 'store'])->name('members.portal-account.store');
             Route::post('members/{member}/portal-account/reset-password', [MemberPortalAccountController::class, 'resetPassword'])->middleware('throttle:sensitive')->name('members.portal-account.reset-password');
+            Route::get('registrations', [MemberRegistrationController::class, 'index'])->name('registrations.index');
+            Route::get('registrations/poster', [MemberRegistrationController::class, 'poster'])->middleware('throttle:exports')->name('registrations.poster');
+            Route::get('registrations/{registration}', [MemberRegistrationController::class, 'show'])->name('registrations.show');
+            Route::post('registrations/{registration}/approve', [MemberRegistrationController::class, 'approve'])->name('registrations.approve');
+            Route::post('registrations/{registration}/reject', [MemberRegistrationController::class, 'reject'])->name('registrations.reject');
             Route::get('portal-accounts', [PortalAccountController::class, 'index'])->name('portal-accounts.index');
             Route::post('portal-accounts', [PortalAccountController::class, 'store'])->middleware('throttle:10,1')->name('portal-accounts.store');
         });

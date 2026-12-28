@@ -13,6 +13,7 @@ declare module '@inertiajs/core' {
             name: string;
             org: { name: string; short_name: string; logo_url: string };
             auth: Auth;
+            pending_registrations: number;
             [key: string]: unknown;
         };
         flashDataType: {

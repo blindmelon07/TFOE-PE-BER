@@ -64,6 +64,8 @@ const statusTones: Record<string, Tone> = {
     submitted: 'amber',
     confirmed: 'green',
     rejected: 'red',
+    // registrations
+    approved: 'green',
     // transfers
     completed: 'green',
     declined: 'red',

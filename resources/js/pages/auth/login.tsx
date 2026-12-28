@@ -1,6 +1,7 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Checkbox, Field, Input } from '@/components/ui/form';
+import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 
@@ -79,8 +80,15 @@ export default function Login() {
             </Form>
 
             <p className="mt-8 text-center text-xs text-fg-subtle">
-                Members get their username and starting password from their club
-                secretary.
+                No account yet?{' '}
+                <Link
+                    href={register.url()}
+                    className="font-medium text-brand-700 hover:underline dark:text-brand-300"
+                >
+                    Register here
+                </Link>
+                . If you already registered, wait for your club secretary to
+                approve it.
             </p>
         </>
     );

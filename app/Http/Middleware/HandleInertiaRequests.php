@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\MemberRegistration;
 use App\Models\Setting;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -46,6 +47,9 @@ class HandleInertiaRequests extends Middleware
                 'short_name' => Setting::get('org_short_name'),
                 'logo_url' => Setting::logoUrl(),
             ],
+            'pending_registrations' => fn (): int => $user?->can('members.manage')
+                ? MemberRegistration::query()->pending()->count()
+                : 0,
             'auth' => [
                 'user' => $user?->only(['id', 'name', 'username', 'email']),
                 'roles' => $user ? $user->getRoleNames()->values()->all() : [],
